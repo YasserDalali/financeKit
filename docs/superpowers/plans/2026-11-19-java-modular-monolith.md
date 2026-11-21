@@ -2,7 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the Node valuation service, the Java risk service and the planned `data-ms` with one Java 21 Spring Boot monolith (`backend/`) built from DDD bounded contexts, deployed on Render next to the untouched Python `hybrid-rag` service.
+**Goal:** Replace the Node valuation service, the Java risk service and the planned `data-ms` with one Java 21 Spring Boot monolith (`backend/`) built from DDD bounded contexts, deployed on Render.
+
+> **Amendment 2026-11-21:** `hybrid-rag` is removed from the project. Skip every RAG step in Tasks 12–14 (the `rag` compose service, the `finrisk-rag` Render service, vendoring `hybrid-rag`). Its folder now lives outside this repo.
 
 **Architecture:** Four bounded contexts in one Maven multi-module build: **Data** (`marketdata-api` port + `marketdata` adapters), **Valuation**, **Portfolio + Risk** (`risk`), and an `app` module that wires them. Valuation and Risk depend only on the `MarketData` interface from `marketdata-api`; they cannot see FMP or Yahoo at compile time. The Data module maps each vendor's response format into domain types through one adapter per source, tries sources in order (FMP, then Yahoo), and caches results in process. PostgreSQL replaces SQL Server; the stored procedures become domain logic in Java, and the schema is applied by Flyway.
 
@@ -95,7 +97,7 @@ docker-compose.yml  .env.example  render.yaml        (repo root)
 - Consumes: nothing.
 - Produces (used by every later task):
   - `interface MarketData { List<PricePoint> fetchDailyPrices(String symbol, int days); CompanyProfile fetchProfile(String symbol); List<EtfHolding> fetchEtfHoldings(String etfSymbol); Optional<Quote> fetchQuote(String symbol); Optional<Fundamentals> fetchFundamentals(String symbol); Optional<BigDecimal> fetchMetric(String symbol, ValuationMetric metric); List<Peer> fetchPeers(String sector, int limit); }`
-  - `record PricePoint(LocalDate date, BigDecimal close)`, `record CompanyProfile(String symbol, String sector, String industry, String companyName)` with `static CompanyProfile unknown(String symbol)`, `record EtfHolding(String symbol, String name, BigDecimal weight)` (weight is a fraction). These three keep the exact shape they have today, so existing risk code and tests keep compiling.
+  - `record PricePoint(LocalDate date, BigDecimal close)`, `record CompanyProfile(String symbol, String sector, String industry, String companyName)` with `static CompanyProfile unknown(String symbol)` and `boolean isUnknown()`, `record EtfHolding(String symbol, String name, BigDecimal weight)` (weight is a fraction). These three keep the exact shape they have today, so existing risk code and tests keep compiling.
   - `record Quote(String symbol, BigDecimal price, BigDecimal sharesOutstanding, BigDecimal lastDividend)` (fields after `symbol` may be null), `record Fundamentals(BigDecimal freeCashFlow, BigDecimal sharesOutstanding, BigDecimal eps, BigDecimal epsGrowth)` (all nullable), `enum ValuationMetric { PE, PB, PS, EV_EBITDA; static ValuationMetric parse(String) }`, `record Peer(String symbol, String companyName)`.
   - `final class SymbolPolicy { static boolean isValid(String); static String normalize(String) }`
 
@@ -269,6 +271,12 @@ class CompanyProfileTest {
         CompanyProfile p = CompanyProfile.unknown("ZZZ");
         assertThat(p).isEqualTo(new CompanyProfile("ZZZ", "Unknown", "Unknown", "ZZZ"));
     }
+
+    @Test
+    void theUnknownPlaceholderReportsItselfAndARealProfileDoesNot() {
+        assertThat(CompanyProfile.unknown("ZZZ").isUnknown()).isTrue();
+        assertThat(new CompanyProfile("AAPL", "Technology", "Consumer Electronics", "Apple Inc.").isUnknown()).isFalse();
+    }
 }
 ```
 
@@ -297,9 +305,16 @@ package com.finrisk.marketdata;
 
 public record CompanyProfile(String symbol, String sector, String industry, String companyName) {
 
+    private static final String UNKNOWN = "Unknown";
+
     /** What callers get when no source knows the symbol. */
     public static CompanyProfile unknown(String symbol) {
-        return new CompanyProfile(symbol, "Unknown", "Unknown", symbol);
+        return new CompanyProfile(symbol, UNKNOWN, UNKNOWN, symbol);
+    }
+
+    /** True for the placeholder returned by {@link #unknown(String)}. Use this instead of comparing strings. */
+    public boolean isUnknown() {
+        return UNKNOWN.equals(sector);
     }
 }
 ```
@@ -432,7 +447,7 @@ public interface MarketData {
 - [ ] **Step 5: Run the tests to verify they pass**
 
 Run: `cd backend && mvn -B -pl marketdata-api test`
-Expected: `Tests run: 6, Failures: 0, Errors: 0` and `BUILD SUCCESS`.
+Expected: `Tests run: 7, Failures: 0, Errors: 0` and `BUILD SUCCESS`.
 
 - [ ] **Step 6: Commit**
 
@@ -855,6 +870,20 @@ class FmpSourceTest {
     }
 
     @Test
+    void anyOtherNon200StatusIsUnavailableSoTheFailoverTakesOver() {
+        http.on("/profile/E", 400, "")
+            .on("/profile/F", 402, "")
+            .on("/profile/G", 408, "");
+
+        for (String s : new String[] {"E", "F", "G"}) {
+            assertThatThrownBy(() -> fmp.profile(s))
+                    .as(s)
+                    .isInstanceOf(SourceUnavailableException.class)
+                    .hasMessageNotContaining(KEY);
+        }
+    }
+
+    @Test
     void aBlankKeyMeansNotAvailable() {
         assertThat(new FmpSource("", "https://fmp.test/api/v3", http, CLOCK).available()).isFalse();
         assertThat(fmp.available()).isTrue();
@@ -1106,10 +1135,10 @@ public final class FmpSource implements MarketDataSource {
         }
         int status = result.status();
         if (status == 404) return MissingNode.getInstance();
-        if (status == 401 || status == 403 || status == 429 || status >= 500) {
+        if (status != 200) {
+            // 400, 401, 402 (plan limit), 403, 408, 429, 5xx ...: the source is not usable right now, so fail over
             throw new SourceUnavailableException(NAME + " HTTP " + status);
         }
-        if (status != 200) return MissingNode.getInstance();
         try {
             JsonNode node = mapper.read(result.body());
             if (node.has("Error Message")) {
@@ -1131,7 +1160,7 @@ public final class FmpSource implements MarketDataSource {
 - [ ] **Step 6: Run the tests to verify they pass**
 
 Run: `cd backend && mvn -B -pl marketdata -am test`
-Expected: `Tests run: 13` for `FmpSourceTest` (the `marketdata` module line) and `Tests run: 6` for `marketdata-api`, no failures, `BUILD SUCCESS`.
+Expected: `Tests run: 14` for `FmpSourceTest` (the `marketdata` module line) and `Tests run: 7` for `marketdata-api`, no failures, `BUILD SUCCESS`.
 
 - [ ] **Step 7: Commit**
 
@@ -1313,6 +1342,15 @@ class YahooSourceTest {
 
         assertThatThrownBy(() -> yahoo.dailyPrices("LIM", 5)).isInstanceOf(SourceUnavailableException.class);
         assertThat(yahoo.dailyPrices("NOPE", 5)).isEmpty();
+    }
+
+    @Test
+    void otherNon200StatusesAreUnavailable() {
+        http.on("/v8/finance/chart/BAD", 400, "")
+            .on("/v8/finance/chart/PAY", 402, "");
+
+        assertThatThrownBy(() -> yahoo.dailyPrices("BAD", 5)).isInstanceOf(SourceUnavailableException.class);
+        assertThatThrownBy(() -> yahoo.dailyPrices("PAY", 5)).isInstanceOf(SourceUnavailableException.class);
     }
 
     @Test
@@ -1583,11 +1621,11 @@ public final class YahooSource implements MarketDataSource {
         }
     }
 
-    /** Parse a 200 body; 404 and other client errors are "no data"; throttling and server errors are unavailable. */
+    /** Parse a 200 body; 404 is "no data"; any other status (throttling, auth, plan or server errors) is unavailable. */
     private JsonNode body(HttpResult result) {
         int status = result.status();
-        if (status == 429 || status >= 500) throw new SourceUnavailableException(NAME + " HTTP " + status);
-        if (status != 200) return MissingNode.getInstance();
+        if (status == 404) return MissingNode.getInstance();
+        if (status != 200) throw new SourceUnavailableException(NAME + " HTTP " + status);
         try {
             return mapper.read(result.body());
         } catch (JsonProcessingException e) {
@@ -1604,7 +1642,7 @@ public final class YahooSource implements MarketDataSource {
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `cd backend && mvn -B -pl marketdata -am test`
-Expected: `Tests run: 10` for `YahooSourceTest`, no failures, `BUILD SUCCESS`.
+Expected: `Tests run: 11` for `YahooSourceTest`, no failures, `BUILD SUCCESS`.
 
 - [ ] **Step 5: Commit**
 
@@ -2100,7 +2138,7 @@ public final class CachingMarketData implements MarketData {
         CompanyProfile hit = profiles.getIfPresent(key);
         if (hit != null) return hit;
         CompanyProfile fresh = delegate.fetchProfile(symbol);
-        if (!"Unknown".equals(fresh.sector())) profiles.put(key, fresh);
+        if (!fresh.isUnknown()) profiles.put(key, fresh);
         return fresh;
     }
 
@@ -2975,6 +3013,7 @@ public final class FakeMarketData implements MarketData {
     public final Map<String, Fundamentals> fundamentals = new HashMap<>();
     public final Map<String, CompanyProfile> profiles = new HashMap<>();
     public final List<Peer> peers = new ArrayList<>();
+    public final java.util.Set<String> failingMetricSymbols = new java.util.HashSet<>();
     private final Map<String, BigDecimal> metrics = new HashMap<>();
 
     public FakeMarketData metric(String symbol, ValuationMetric metric, String value) {
@@ -2997,6 +3036,7 @@ public final class FakeMarketData implements MarketData {
     }
 
     @Override public Optional<BigDecimal> fetchMetric(String symbol, ValuationMetric metric) {
+        if (failingMetricSymbols.contains(symbol)) throw new IllegalStateException("boom");
         return Optional.ofNullable(metrics.get(symbol + "|" + metric));
     }
 
@@ -3070,6 +3110,12 @@ class ValuationServiceTest {
         data.fundamentals.put("AAPL", new Fundamentals(new BigDecimal("100"), null, null, null));
 
         assertThat(service.dcf(dcf(null, null)).result().intrinsicValue()).isCloseTo(100.0, within(1e-9));
+    }
+
+    @Test
+    void dcfUsesTheQuoteForSharesWhenNoFundamentalsExistAtAll() {
+        // fcf in the request, no shares in the request, no fundamentals: the quote's share count (10) is used
+        assertThat(service.dcf(dcf(100.0, null)).result().intrinsicValue()).isCloseTo(100.0, within(1e-9));
     }
 
     @Test
@@ -3186,7 +3232,20 @@ class ValuationServiceTest {
         data.metric("AAPL", ValuationMetric.PE, "9");
 
         assertThatThrownBy(() -> service.analyze(new PeerCommand("AAPL", ValuationMetric.PE)))
-                .isInstanceOf(InsufficientPeerDataException.class);
+                .isInstanceOf(InsufficientPeerDataException.class)
+                .hasMessageContaining("market data sources may be unavailable");
+    }
+
+    @Test
+    void aPeerLookupThatThrowsCountsAsNoValueAndTheAnalysisStillRuns() {
+        sixTechPeersWithPe("9");
+        data.peers.add(new Peer("BAD", "Broken peer"));
+        data.failingMetricSymbols.add("BAD");
+
+        PeerOutcome out = service.analyze(new PeerCommand("AAPL", ValuationMetric.PE));
+
+        assertThat(out.quartiles().median()).isCloseTo(15.0, within(1e-9));
+        assertThat(out.signal()).isEqualTo(ValuationSignal.UNDERVALUED);
     }
 
     @Test
@@ -3400,11 +3459,14 @@ import com.finrisk.valuation.domain.DcfResult;
 import com.finrisk.valuation.domain.DdmInput;
 import com.finrisk.valuation.domain.DdmModel;
 import com.finrisk.valuation.domain.GrowthStage;
+import com.finrisk.valuation.domain.InsufficientPeerDataException;
 import com.finrisk.valuation.domain.LynchInput;
 import com.finrisk.valuation.domain.LynchModel;
 import com.finrisk.valuation.domain.PeerStats;
 import com.finrisk.valuation.domain.Rates;
 import com.finrisk.valuation.domain.Verdict;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -3418,6 +3480,7 @@ import java.util.concurrent.Future;
 @Service
 public class ValuationService {
 
+    private static final Logger log = LoggerFactory.getLogger(ValuationService.class);
     private static final int PEER_LIMIT = 50;
 
     private final MarketData marketData;
@@ -3433,10 +3496,11 @@ public class ValuationService {
         Double fcf = c.fcf();
         Double shares = c.sharesOutstanding();
         if (fcf == null || shares == null) {
-            Fundamentals f = marketData.fetchFundamentals(c.ticker()).orElseThrow(() ->
-                    new ValuationNotApplicableException("Free cash flow data unavailable for " + c.ticker()));
-            if (fcf == null) fcf = number(f.freeCashFlow());
-            if (shares == null) shares = number(f.sharesOutstanding());
+            Fundamentals f = marketData.fetchFundamentals(c.ticker()).orElse(null);
+            if (f != null) {
+                if (fcf == null) fcf = number(f.freeCashFlow());
+                if (shares == null) shares = number(f.sharesOutstanding());
+            }
         }
         if (shares == null) shares = number(quote.sharesOutstanding());
         if (fcf == null || shares == null || fcf <= 0 || shares <= 0) {
@@ -3497,10 +3561,16 @@ public class ValuationService {
 
     public PeerOutcome analyze(PeerCommand c) {
         CompanyProfile profile = marketData.fetchProfile(c.ticker());
-        if ("Unknown".equals(profile.sector())) {
+        if (profile.isUnknown()) {
             throw new TickerNotFoundException(c.ticker());
         }
-        PeerStats stats = PeerStats.of(peerMetrics(profile.sector(), c.metric()));
+        PeerStats stats;
+        try {
+            stats = PeerStats.of(peerMetrics(profile.sector(), c.metric()));
+        } catch (InsufficientPeerDataException e) {
+            // The MarketData port cannot tell "no data" from an outage, so say both are possible.
+            throw new InsufficientPeerDataException(e.getMessage() + " (market data sources may be unavailable or rate limited)");
+        }
         double value = marketData.fetchMetric(c.ticker(), c.metric()).map(BigDecimal::doubleValue).orElseThrow(() ->
                 new ValuationNotApplicableException("Metric " + c.metric() + " not available for " + c.ticker()));
         return new PeerOutcome(c.ticker(), profile.sector(), c.metric(), value, stats.quartiles(), stats.signal(value));
@@ -3525,10 +3595,12 @@ public class ValuationService {
                             marketData.fetchMetric(p.symbol(), metric).map(BigDecimal::doubleValue).orElse(null)))
                     .toList();
             List<Double> values = new ArrayList<>();
-            for (Future<Double> future : futures) {
+            for (int i = 0; i < futures.size(); i++) {
                 try {
-                    values.add(future.get());
+                    values.add(futures.get(i).get());
                 } catch (ExecutionException e) {
+                    log.warn("peer metric lookup failed for {} {}: {}", peers.get(i).symbol(), metric,
+                            e.getCause() == null ? "unknown" : e.getCause().getClass().getSimpleName());
                     values.add(null);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -3548,7 +3620,7 @@ public class ValuationService {
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `cd backend && mvn -B -pl valuation -am test`
-Expected: `ValuationServiceTest` `Tests run: 17`, all earlier tests green, `BUILD SUCCESS`.
+Expected: `ValuationServiceTest` `Tests run: 19`, all earlier tests green, `BUILD SUCCESS`.
 
 - [ ] **Step 5: Commit**
 
@@ -3576,14 +3648,18 @@ git commit -m "feat(valuation): ValuationService use cases over the MarketData p
 ```java
 package com.finrisk.valuation.web;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finrisk.marketdata.Quote;
 import com.finrisk.valuation.application.ValuationService;
 import com.finrisk.valuation.support.FakeMarketData;
+import org.hamcrest.Matcher;
+import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.math.BigDecimal;
@@ -3596,8 +3672,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ValuationControllerTest {
 
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
     private final FakeMarketData data = new FakeMarketData();
     private MockMvc mvc;
+
+    /** json-path may hand back a BigDecimal, which hamcrest's closeTo(double) does not match; read the number ourselves. */
+    private static ResultMatcher jsonNumber(String pointer, Matcher<Double> matcher) {
+        return result -> MatcherAssert.assertThat(
+                MAPPER.readTree(result.getResponse().getContentAsString()).at(pointer).asDouble(), matcher);
+    }
 
     @BeforeEach
     void setUp() {
@@ -3621,8 +3705,8 @@ class ValuationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ticker").value("AAPL"))
                 .andExpect(jsonPath("$.price").value(80.0))
-                .andExpect(jsonPath("$.result.intrinsicValue").value(closeTo(100.0, 1e-9)))
-                .andExpect(jsonPath("$.result.upside").value(closeTo(0.25, 1e-9)));
+                .andExpect(jsonNumber("/result/intrinsicValue", closeTo(100.0, 1e-9)))
+                .andExpect(jsonNumber("/result/upside", closeTo(0.25, 1e-9)));
     }
 
     @Test
@@ -3631,7 +3715,7 @@ class ValuationControllerTest {
                 {"ticker":"AAPL","discountRate":0.08,"terminalGrowthRate":0.03}""")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.model").value("gordon"))
-                .andExpect(jsonPath("$.result.intrinsicValue").value(closeTo(41.2, 1e-9)));
+                .andExpect(jsonNumber("/result/intrinsicValue", closeTo(41.2, 1e-9)));
     }
 
     @Test
@@ -3696,9 +3780,10 @@ package com.finrisk.valuation.web;
 
 import com.finrisk.valuation.domain.GrowthStage;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record StageRequest(@Positive @Max(100) int years, double rate) {
+public record StageRequest(@Positive @Max(100) int years, @NotNull Double rate) {
 
     GrowthStage toDomain() {
         return new GrowthStage(years, rate);
@@ -3729,7 +3814,7 @@ public record DcfRequest(
         @Positive Double sharesOutstanding,
         Double growthRate,
         @Positive @Max(100) Integer projectionYears,
-        @Valid @Size(min = 1, max = 20) List<StageRequest> stages,
+        @Valid @Size(min = 1, max = 20) List<@NotNull @Valid StageRequest> stages,
         @NotNull @Positive Double discountRate,
         @NotNull Double terminalGrowthRate) {
 
@@ -3851,7 +3936,7 @@ public record CompareRequest(
         @Positive Double sharesOutstanding,
         Double growthRate,
         @Positive @Max(100) Integer projectionYears,
-        @Valid @Size(min = 1, max = 20) List<StageRequest> stages,
+        @Valid @Size(min = 1, max = 20) List<@NotNull @Valid StageRequest> stages,
         @NotNull @Positive Double discountRate,
         @NotNull Double terminalGrowthRate) {
 
@@ -6260,7 +6345,7 @@ cd .. && docker compose up --build -d && sleep 20 && curl -sf localhost:8080/act
 grep -rn "risk-management-ms\|sector-valuation-ms" README.md .claude/CLAUDE.md render.yaml docker-compose.yml || echo "no stale references"
 ```
 
-Expected: `BUILD SUCCESS`. Per module: `marketdata-api` 6, `marketdata` 40 (FMP 13, Yahoo 10, failover 9, cache 5, config 3), `valuation` 43 (domain 19, service 17, web 7), `risk` 100 unit tests plus `TradeExecutionIT` 6, `app` `FullStackIT` 17 and `ArchitectureTest` 6 (218 in total). The health call prints `{"status":"UP"...}`. The grep prints no hits except the deliberate archive-folder sentence in `CLAUDE.md`.
+Expected: `BUILD SUCCESS`. Per module: `marketdata-api` 7, `marketdata` 42 (FMP 14, Yahoo 11, failover 9, cache 5, config 3), `valuation` 45 (domain 19, service 19, web 7), `risk` 100 unit tests plus `TradeExecutionIT` 6, `app` `FullStackIT` 17 and `ArchitectureTest` 6 (223 in total). The health call prints `{"status":"UP"...}`. The grep prints no hits except the deliberate archive-folder sentence in `CLAUDE.md`.
 
 - [ ] **Step 7: Commit**
 
