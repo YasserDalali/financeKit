@@ -7,6 +7,7 @@ import com.finrisk.marketdata.Peer;
 import com.finrisk.marketdata.Quote;
 import com.finrisk.marketdata.ValuationMetric;
 import com.finrisk.valuation.domain.DcfInput;
+import com.finrisk.valuation.domain.InsufficientPeerDataException;
 import com.finrisk.valuation.domain.DcfModel;
 import com.finrisk.valuation.domain.DcfResult;
 import com.finrisk.valuation.domain.DdmInput;
@@ -17,6 +18,8 @@ import com.finrisk.valuation.domain.LynchModel;
 import com.finrisk.valuation.domain.PeerStats;
 import com.finrisk.valuation.domain.Rates;
 import com.finrisk.valuation.domain.Verdict;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -30,6 +33,7 @@ import java.util.concurrent.Future;
 @Service
 public class ValuationService {
 
+    private static final Logger log = LoggerFactory.getLogger(ValuationService.class);
     private static final int PEER_LIMIT = 50;
 
     private final MarketData marketData;
@@ -45,10 +49,11 @@ public class ValuationService {
         Double fcf = c.fcf();
         Double shares = c.sharesOutstanding();
         if (fcf == null || shares == null) {
-            Fundamentals f = marketData.fetchFundamentals(c.ticker()).orElseThrow(() ->
-                    new ValuationNotApplicableException("Free cash flow data unavailable for " + c.ticker()));
-            if (fcf == null) fcf = number(f.freeCashFlow());
-            if (shares == null) shares = number(f.sharesOutstanding());
+            Fundamentals f = marketData.fetchFundamentals(c.ticker()).orElse(null);
+            if (f != null) {
+                if (fcf == null) fcf = number(f.freeCashFlow());
+                if (shares == null) shares = number(f.sharesOutstanding());
+            }
         }
         if (shares == null) shares = number(quote.sharesOutstanding());
         if (fcf == null || shares == null || fcf <= 0 || shares <= 0) {
@@ -112,7 +117,13 @@ public class ValuationService {
         if (profile.isUnknown()) {
             throw new TickerNotFoundException(c.ticker());
         }
-        PeerStats stats = PeerStats.of(peerMetrics(profile.sector(), c.metric()));
+        PeerStats stats;
+        try {
+            stats = PeerStats.of(peerMetrics(profile.sector(), c.metric()));
+        } catch (InsufficientPeerDataException e) {
+            throw new InsufficientPeerDataException(
+                    e.getMessage() + " (market data sources may be unavailable or rate limited)");
+        }
         double value = marketData.fetchMetric(c.ticker(), c.metric()).map(BigDecimal::doubleValue).orElseThrow(() ->
                 new ValuationNotApplicableException("Metric " + c.metric() + " not available for " + c.ticker()));
         return new PeerOutcome(c.ticker(), profile.sector(), c.metric(), value, stats.quartiles(), stats.signal(value));
@@ -137,10 +148,12 @@ public class ValuationService {
                             marketData.fetchMetric(p.symbol(), metric).map(BigDecimal::doubleValue).orElse(null)))
                     .toList();
             List<Double> values = new ArrayList<>();
-            for (Future<Double> future : futures) {
+            for (int i = 0; i < futures.size(); i++) {
                 try {
-                    values.add(future.get());
+                    values.add(futures.get(i).get());
                 } catch (ExecutionException e) {
+                    log.warn("peer metric lookup failed for {} {}: {}", peers.get(i).symbol(), metric,
+                            e.getCause() != null ? e.getCause().getClass().getSimpleName() : "unknown");
                     values.add(null);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();

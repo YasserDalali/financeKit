@@ -23,6 +23,7 @@ public final class FakeMarketData implements MarketData {
     public final Map<String, Fundamentals> fundamentals = new HashMap<>();
     public final Map<String, CompanyProfile> profiles = new HashMap<>();
     public final List<Peer> peers = new ArrayList<>();
+    public final java.util.Set<String> failingMetricSymbols = new java.util.HashSet<>();
     private final Map<String, BigDecimal> metrics = new HashMap<>();
 
     public FakeMarketData metric(String symbol, ValuationMetric metric, String value) {
@@ -45,6 +46,7 @@ public final class FakeMarketData implements MarketData {
     }
 
     @Override public Optional<BigDecimal> fetchMetric(String symbol, ValuationMetric metric) {
+        if (failingMetricSymbols.contains(symbol)) throw new IllegalStateException("boom");
         return Optional.ofNullable(metrics.get(symbol + "|" + metric));
     }
 
