@@ -23,6 +23,7 @@
 
   <modules>
     <module>marketdata-api</module>
+    <module>marketdata</module>
   </modules>
 
   <dependencyManagement>
