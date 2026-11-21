@@ -22,7 +22,7 @@ public record CompareRequest(
         @Positive Double sharesOutstanding,
         Double growthRate,
         @Positive @Max(100) Integer projectionYears,
-        @Valid @Size(min = 1, max = 20) List<StageRequest> stages,
+        @Valid @Size(min = 1, max = 20) List<@NotNull @Valid StageRequest> stages,
         @NotNull @Positive Double discountRate,
         @NotNull Double terminalGrowthRate) {
 
