@@ -64,6 +64,12 @@ class ValuationServiceTest {
     }
 
     @Test
+    void dcfUsesTheQuoteForSharesWhenNoFundamentalsExistAtAll() {
+        // fcf in the request, no shares in the request, no fundamentals: the quote's share count (10) is used
+        assertThat(service.dcf(dcf(100.0, null)).result().intrinsicValue()).isCloseTo(100.0, within(1e-9));
+    }
+
+    @Test
     void dcfRejectsNonPositiveFreeCashFlow() {
         assertThatThrownBy(() -> service.dcf(dcf(-5.0, 10.0)))
                 .isInstanceOf(ValuationNotApplicableException.class)
@@ -177,7 +183,20 @@ class ValuationServiceTest {
         data.metric("AAPL", ValuationMetric.PE, "9");
 
         assertThatThrownBy(() -> service.analyze(new PeerCommand("AAPL", ValuationMetric.PE)))
-                .isInstanceOf(InsufficientPeerDataException.class);
+                .isInstanceOf(InsufficientPeerDataException.class)
+                .hasMessageContaining("market data sources may be unavailable");
+    }
+
+    @Test
+    void aPeerLookupThatThrowsCountsAsNoValueAndTheAnalysisStillRuns() {
+        sixTechPeersWithPe("9");
+        data.peers.add(new Peer("BAD", "Broken peer"));
+        data.failingMetricSymbols.add("BAD");
+
+        PeerOutcome out = service.analyze(new PeerCommand("AAPL", ValuationMetric.PE));
+
+        assertThat(out.quartiles().median()).isCloseTo(15.0, within(1e-9));
+        assertThat(out.signal()).isEqualTo(ValuationSignal.UNDERVALUED);
     }
 
     @Test
