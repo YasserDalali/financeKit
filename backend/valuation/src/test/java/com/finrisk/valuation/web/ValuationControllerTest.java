@@ -91,6 +91,22 @@ class ValuationControllerTest {
     }
 
     @Test
+    void aNullStageIsABadRequestNotAServerError() throws Exception {
+        postJson("dcf", """
+                {"ticker":"AAPL","stages":[null],"discountRate":0.09,"terminalGrowthRate":0.025}""")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void aStageWithoutARateIsABadRequest() throws Exception {
+        postJson("dcf", """
+                {"ticker":"AAPL","stages":[{"years":5}],"discountRate":0.09,"terminalGrowthRate":0.025}""")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
     void malformedJsonAndUnknownMetricsAreBadRequests() throws Exception {
         postJson("dcf", "{not json").andExpect(status().isBadRequest());
         postJson("analyze", """
