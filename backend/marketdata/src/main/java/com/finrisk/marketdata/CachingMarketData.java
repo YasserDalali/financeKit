@@ -57,7 +57,7 @@ public final class CachingMarketData implements MarketData {
         CompanyProfile hit = profiles.getIfPresent(key);
         if (hit != null) return hit;
         CompanyProfile fresh = delegate.fetchProfile(symbol);
-        if (!"Unknown".equals(fresh.sector())) profiles.put(key, fresh);
+        if (!fresh.isUnknown()) profiles.put(key, fresh);
         return fresh;
     }
 
