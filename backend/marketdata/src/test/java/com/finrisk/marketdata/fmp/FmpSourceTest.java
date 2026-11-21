@@ -163,6 +163,20 @@ class FmpSourceTest {
     }
 
     @Test
+    void anyOtherNon200StatusIsUnavailableSoTheFailoverTakesOver() {
+        http.on("/profile/E", 400, "")
+            .on("/profile/F", 402, "")
+            .on("/profile/G", 408, "");
+
+        for (String s : new String[] {"E", "F", "G"}) {
+            assertThatThrownBy(() -> fmp.profile(s))
+                    .as(s)
+                    .isInstanceOf(SourceUnavailableException.class)
+                    .hasMessageNotContaining(KEY);
+        }
+    }
+
+    @Test
     void aBlankKeyMeansNotAvailable() {
         assertThat(new FmpSource("", "https://fmp.test/api/v3", http, CLOCK).available()).isFalse();
         assertThat(fmp.available()).isTrue();

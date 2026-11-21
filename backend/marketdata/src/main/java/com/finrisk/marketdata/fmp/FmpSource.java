@@ -101,10 +101,10 @@ public final class FmpSource implements MarketDataSource {
         }
         int status = result.status();
         if (status == 404) return MissingNode.getInstance();
-        if (status == 401 || status == 403 || status == 429 || status >= 500) {
+        if (status != 200) {
+            // 400, 401, 402 (plan limit), 403, 408, 429, 5xx ...: the source is not usable right now, so fail over
             throw new SourceUnavailableException(NAME + " HTTP " + status);
         }
-        if (status != 200) return MissingNode.getInstance();
         try {
             JsonNode node = mapper.read(result.body());
             if (node.has("Error Message")) {
