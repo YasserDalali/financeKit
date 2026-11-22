@@ -13,3 +13,4 @@ finrisk:
   jwt-secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
   cors-origins: ${CORS_ORIGINS:http://localhost:5173}
   seed-on-start: ${SEED_ON_START:true}
+  admin-email: ${ADMIN_EMAIL:}
