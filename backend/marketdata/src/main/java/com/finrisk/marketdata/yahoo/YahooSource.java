@@ -90,8 +90,13 @@ public final class YahooSource implements MarketDataSource {
 
     /** quoteSummary result for the symbol. A rejected crumb is refreshed once and the call retried. */
     private JsonNode summary(String symbol) {
+        return summary(symbol, MODULES);
+    }
+
+    /** quoteSummary with the given modules (for example institutionOwnership,calendarEvents). Null when unknown. */
+    public JsonNode summary(String symbol, String modules) {
         for (int attempt = 0; attempt < 2; attempt++) {
-            HttpResult result = fetch(SUMMARY_URL + enc(symbol) + "?modules=" + MODULES + "&crumb=" + enc(crumb()));
+            HttpResult result = fetch(SUMMARY_URL + enc(symbol) + "?modules=" + modules + "&crumb=" + enc(crumb()));
             if (result.status() == 401 || result.status() == 403) {
                 forgetCrumb();
                 continue;

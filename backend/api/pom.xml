@@ -32,6 +32,7 @@
               <generateModelTests>false</generateModelTests>
               <generateApiDocumentation>false</generateApiDocumentation>
               <generateModelDocumentation>false</generateModelDocumentation>
+              <typeMappings>number=Double,BigDecimal=Double</typeMappings>
               <configOptions>
                 <interfaceOnly>true</interfaceOnly>
                 <skipDefaultInterface>true</skipDefaultInterface>
@@ -64,6 +65,9 @@
               <target>
                 <replace dir="${project.build.directory}/generated-sources/openapi/src/gen/java/com/finrisk/api/model"
                          includes="AssetResponse.java,AssetCreateRequest.java" token="public String getAssetType()" value="public AssetType getAssetType()"/>
+                <!-- number defaults are emitted as BigDecimal even with number=Double -->
+                <replace dir="${project.build.directory}/generated-sources/openapi/src/gen/java/com/finrisk/api/model"
+                         includes="*.java" token="new BigDecimal(" value="Double.valueOf("/>
               </target>
             </configuration>
           </execution>
