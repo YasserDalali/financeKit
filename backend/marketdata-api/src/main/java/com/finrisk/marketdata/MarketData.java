@@ -25,5 +25,6 @@ public interface MarketData {
 
     Optional<BigDecimal> fetchMetric(String symbol, ValuationMetric metric);
 
-    List<Peer> fetchPeers(String sector, int limit);
+    /** Companies comparable to the given ticker. */
+    List<Peer> fetchPeers(String symbol, int limit);
 }
