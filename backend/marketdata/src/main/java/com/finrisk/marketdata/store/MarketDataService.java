@@ -186,6 +186,7 @@ public class MarketDataService implements PriceData, ReferenceData, Fundamentals
         if (!SymbolPolicy.isValid(symbol)) return Optional.empty();
         String s = norm(symbol);
         return w.get("insiders", s, DAILY, new TypeReference<List<InsiderTrade>>() {}, List.of(
+                layer(SecSource.NAME, true, () -> sec.insiders(s)),
                 layer(FinnhubSource.NAME, finnhub.available(), () -> finnhub.insiders(s))));
     }
 

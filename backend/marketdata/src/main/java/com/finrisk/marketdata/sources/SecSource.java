@@ -79,14 +79,39 @@ public final class SecSource {
         return Optional.of(out);
     }
 
-    /** Annual statements use 10-K facts with a one-year duration; quarterly use 10-Q facts with a three-month duration. */
+    /** Income-statement lines reported for three months in a 10-Q, so Q4 = fiscal year - Q1 - Q2 - Q3. */
+    static final Set<String> FLOW = Set.of("REVENUE", "GROSS_PROFIT", "OPERATING_INCOME", "NET_INCOME", "INTEREST_EXPENSE", "EPS_DILUTED");
+
+    /**
+     * Annual statements use 10-K facts with a one-year duration; quarterly use 10-Q facts with a three-month duration,
+     * plus a derived Q4 (fiscal year minus the three reported quarters) for income lines and the 10-K balance sheet.
+     * ponytail: cash-flow lines are year-to-date in 10-Qs, so quarterly cash flow is left out rather than differenced.
+     */
     public Optional<List<Statement>> statements(String symbol, String periodType) {
         long[] cik = cik(symbol);
         if (cik == null || cik[1] == 1) return Optional.empty();
         JsonNode facts = http.json(NAME, String.format(FACTS, cik[0]), headers);
         if (facts == null) return Optional.empty();
         JsonNode gaap = facts.path("facts").path("us-gaap");
-        boolean annual = "ANNUAL".equals(periodType);
+        List<Statement> annual = parse(gaap, true);
+        if ("ANNUAL".equals(periodType)) return Optional.of(annual);
+        List<Statement> quarters = new ArrayList<>(parse(gaap, false));
+        for (Statement fy : annual) {
+            List<Statement> inYear = quarters.stream().filter(q -> q.periodEnd().isAfter(fy.periodEnd().minusDays(370)) && q.periodEnd().isBefore(fy.periodEnd().minusDays(30))).toList();
+            if (inYear.size() != 3 || quarters.stream().anyMatch(q -> q.periodEnd().equals(fy.periodEnd()))) continue;
+            Map<String, Double> q4 = new LinkedHashMap<>();
+            fy.items().forEach((k, v) -> {
+                if (!FLOW.contains(k)) { if (!k.equals("SHARES_DILUTED") && !k.equals("DIVIDENDS_PER_SHARE") && !Set.of("OPERATING_CASH_FLOW", "CAPEX", "DEPRECIATION").contains(k)) q4.put(k, v); return; }
+                if (inYear.stream().allMatch(q -> q.items().containsKey(k))) q4.put(k, v - inYear.stream().mapToDouble(q -> q.items().get(k)).sum());
+            });
+            quarters.add(new Statement(fy.periodEnd(), "QUARTER", fy.filed(), q4));
+        }
+        quarters.sort(Comparator.comparing(Statement::periodEnd).reversed());
+        return Optional.of(quarters);
+    }
+
+    private static List<Statement> parse(JsonNode gaap, boolean annual) {
+        String periodType = annual ? "ANNUAL" : "QUARTER";
         Map<LocalDate, Map<String, Double>> byEnd = new TreeMap<>(Comparator.reverseOrder());
         Map<LocalDate, LocalDate> filed = new HashMap<>();
         for (var e : CONCEPTS.entrySet()) {
@@ -104,9 +129,8 @@ public final class SecSource {
                         if (annual ? days < 350 || days > 380 : days < 80 || days > 100) continue;
                     }
                     LocalDate fd = LocalDate.parse(f.path("filed").asText());
-                    Map<String, Double> items = byEnd.computeIfAbsent(end, k -> new LinkedHashMap<>());
-                    items.put(e.getKey(), f.path("val").asDouble()); // later filings overwrite: restatements win
-                    filed.merge(end, fd, (a, b) -> a.isAfter(b) ? a : b);
+                    byEnd.computeIfAbsent(end, k -> new LinkedHashMap<>()).put(e.getKey(), f.path("val").asDouble()); // later filings win
+                    filed.merge(end, fd, (x, y) -> x.isAfter(y) ? x : y);
                     found = true;
                 }
                 if (found) break;
@@ -116,6 +140,33 @@ public final class SecSource {
         byEnd.forEach((end, items) -> {
             if (items.containsKey("REVENUE") || items.containsKey("NET_INCOME")) out.add(new Statement(end, periodType, filed.get(end), items));
         });
+        return out;
+    }
+
+    /**
+     * Insider trades from the issuer's recent Form 4 filings (raw XML next to each filing), last 12 months, at most 40 filings.
+     * Non-derivative transactions only: these are the shares actually bought, sold or granted.
+     */
+    public Optional<List<com.finrisk.marketdata.SignalsData.InsiderTrade>> insiders(String symbol) {
+        long[] cik = cik(symbol);
+        if (cik == null || cik[1] == 1) return Optional.empty();
+        JsonNode r = http.json(NAME, String.format(SUBMISSIONS, cik[0]), headers);
+        if (r == null) return Optional.empty();
+        JsonNode recent = r.path("filings").path("recent");
+        LocalDate since = LocalDate.now().minusYears(1);
+        List<com.finrisk.marketdata.SignalsData.InsiderTrade> out = new ArrayList<>();
+        int fetched = 0;
+        for (int i = 0; i < recent.path("form").size() && fetched < 40; i++) {
+            if (!"4".equals(recent.path("form").get(i).asText())) continue;
+            if (LocalDate.parse(recent.path("filingDate").get(i).asText()).isBefore(since)) break;
+            String doc = recent.path("primaryDocument").path(i).asText("");
+            String raw = doc.contains("/") ? doc.substring(doc.lastIndexOf('/') + 1) : doc; // strip the xsl rendering folder
+            if (!raw.endsWith(".xml")) continue;
+            String url = "https://www.sec.gov/Archives/edgar/data/" + cik[0] + "/" + recent.path("accessionNumber").get(i).asText().replace("-", "") + "/" + raw;
+            fetched++;
+            String xml = http.text(NAME, url, headers);
+            if (xml != null) out.addAll(Form4.parse(xml));
+        }
         return Optional.of(out);
     }
 
