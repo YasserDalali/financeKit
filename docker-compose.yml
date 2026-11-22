@@ -14,11 +14,14 @@ services:
   backend:
     build: { context: ., dockerfile: backend/Dockerfile }
     depends_on: { postgres: { condition: service_healthy } }
+    env_file:
+      - path: backend/.env   # API keys; optional, never committed
+        required: false
     environment:
+      DATABASE_URL: ""       # local stack uses the compose Postgres, not Prisma
       JDBC_URL: jdbc:postgresql://postgres:5432/finrisk
       DB_USER: finrisk
       DB_PASSWORD: finrisk
-      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-local-dev-secret-local-dev}
       SEED_ON_START: "false"
       FINRISK_RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT:-120}
     ports: ["8080:8080"]
