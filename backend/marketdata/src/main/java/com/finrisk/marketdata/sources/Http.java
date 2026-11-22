@@ -17,23 +17,36 @@ public final class Http {
 
     public Http(HttpFetcher fetcher) { this.fetcher = fetcher; }
 
-    /** Calls per source today and this month, for the admin budget view. ponytail: in memory, resets on restart. */
-    public static final Map<String, int[]> USAGE = new java.util.concurrent.ConcurrentHashMap<>();
-    private static volatile java.time.LocalDate usageDay = java.time.LocalDate.now();
+    /**
+     * Published free-tier limits per source: {per minute, per hour, per day, per month}; 0 = none published.
+     * ponytail: counters live in memory and reset on restart; persist them if restarts start to overspend a quota.
+     */
+    public static final Map<String, int[]> LIMITS = Map.of(
+            "sec", new int[]{500, 0, 0, 0}, "tiingo", new int[]{0, 50, 1000, 0}, "finnhub", new int[]{55, 0, 0, 0},
+            "bls", new int[]{0, 0, 450, 0}, "fred", new int[]{110, 0, 0, 0}, "comtrade", new int[]{0, 0, 450, 0},
+            "yahoo", new int[]{60, 0, 0, 0}, "nasdaqtrader", new int[]{10, 0, 0, 0});
 
-    private static void count(String source) {
-        java.time.LocalDate today = java.time.LocalDate.now();
-        if (!today.equals(usageDay)) {
-            boolean newMonth = today.getMonthValue() != usageDay.getMonthValue();
-            USAGE.values().forEach(u -> { u[0] = 0; if (newMonth) u[1] = 0; });
-            usageDay = today;
+    /** Calls per source: {this minute, this hour, today, this month}, plus the window each counter belongs to. */
+    public static final Map<String, int[]> USAGE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, long[]> WINDOWS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Counts the call, or throws SourceUnavailableException when a budget is spent so the waterfall skips this layer. */
+    static void spend(String source) {
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC);
+        long[] current = {now.toEpochSecond() / 60, now.toEpochSecond() / 3600, now.toLocalDate().toEpochDay(), now.getYear() * 12L + now.getMonthValue()};
+        int[] used = USAGE.computeIfAbsent(source, k -> new int[4]);
+        long[] window = WINDOWS.computeIfAbsent(source, k -> current.clone());
+        int[] limit = LIMITS.getOrDefault(source, new int[4]);
+        synchronized (used) {
+            for (int i = 0; i < 4; i++) if (window[i] != current[i]) { window[i] = current[i]; used[i] = 0; }
+            for (int i = 0; i < 4; i++)
+                if (limit[i] > 0 && used[i] >= limit[i]) throw new SourceUnavailableException(source + " budget spent for this " + new String[]{"minute", "hour", "day", "month"}[i]);
+            for (int i = 0; i < 4; i++) used[i]++;
         }
-        int[] u = USAGE.computeIfAbsent(source, k -> new int[2]);
-        synchronized (u) { u[0]++; u[1]++; }
     }
 
     public String text(String source, String url, Map<String, String> headers) {
-        count(source);
+        spend(source);
         try {
             HttpFetcher.HttpResult r = fetcher.get(url, headers);
             if (r.status() == 404) return null;
