@@ -185,17 +185,17 @@ The catalog becomes the seeded market data. Anything outside it is fetched on de
 ## 6. Betterments list (written up after the checks)
 
 ### Betterments (after the 2026-11-22 checks), most valuable first
-1. Move valuation onto the new ports. It still uses the old FMP+Yahoo port, and Yahoo answers 429 from this machine, so live DCF, DDM, Lynch and peers fail without an FMP key.
+1. [done 404baa6] Move valuation onto the new ports. It still uses the old FMP+Yahoo port, and Yahoo answers 429 from this machine, so live DCF, DDM, Lynch and peers fail without an FMP key.
 2. Add Alpaca as a second price source. Yahoo blocks some IPs, so Tiingo is the only reliable price source today.
 3. Store raw closes plus dividends and splits, and fetch only new days. Today the whole 10-year window is refetched on every refresh, which burns Tiingo's 500 symbols a month.
-4. Enforce per-source budgets (token buckets) instead of only counting calls, and keep the counters in the database so a restart does not reset them.
-5. Cache analytics per account for a few minutes. A risk page calls about 10 endpoints, and each one reloads the same price series.
-6. Build the official layers: SEC Form 4 (insiders), 13F (institutions), N-PORT (full ETF holdings), BEA (real GDP without FRED).
+4. [done, in memory] Enforce per-source budgets (token buckets) instead of only counting calls, and keep the counters in the database so a restart does not reset them.
+5. [done 26587fd] Cache analytics per account for a few minutes. A risk page calls about 10 endpoints, and each one reloads the same price series.
+6. Build the official layers: [done] SEC Form 4 (insiders), [done] N-PORT (full ETF holdings, not for SPY/DIA which are UITs), 13F (institutions), BEA (real GDP without FRED).
 7. Journal deposits and withdrawals. Value history then becomes exact, and brokerage sync needs the journal anyway.
 8. Fill costs and the DDM: dividends from Tiingo, expense ratios from SEC fund filings.
-9. CI on GitHub Actions: unit tests, Postgres integration tests (Testcontainers) and Schemathesis on every push.
+9. [done 533909e] CI on GitHub Actions: unit tests, Postgres integration tests (Testcontainers) and Schemathesis on every push.
 10. Clerk: set CLERK_JWKS_URL, then remove /auth/register and /auth/login and the local JWT path.
 11. Brokerages: SnapTrade adapter behind BrokerageConnector, with webhook-driven sync. Confirm SnapTrade's coverage for IBKR, Fidelity and Robinhood, plus its terms and pricing, first. IBKR Flex Web Service is a direct fallback for IBKR only.
-12. Search: typo tolerance (edit distance over the 12k names), plus ADRs and OTC listings if needed.
-13. Quarterly statements: derive Q4 from the 10-K, and compute TTM EPS from 4 quarters for P/E history.
+12. [done] Search: typo tolerance (edit distance over the 12k names), plus ADRs and OTC listings if needed.
+13. [done] Quarterly statements: derive Q4 from the 10-K, and compute TTM EPS from 4 quarters for P/E history.
 14. Observability: actuator health and metrics, structured logs, error tracking.
