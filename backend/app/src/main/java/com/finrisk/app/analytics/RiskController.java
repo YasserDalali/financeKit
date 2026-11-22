@@ -54,7 +54,7 @@ public class RiskController implements PortfolioApi, RiskApi {
     @Override
     public ResponseEntity<PortfolioResponse> getPortfolio(Long accountId) {
         Ledger.Account a = ledger.owned(accountId);
-        List<Holding> holdings = ledger.positions(accountId).stream().map(p -> new Holding().assetId(p.assetId()).symbol(p.symbol()).name(p.name())
+        List<Holding> holdings = ledger.positions(accountId).stream().map(p -> new Holding().symbol(p.symbol()).name(p.name())
                 .assetType(AssetType.fromValue(p.assetType())).quantity(p.quantity()).currentPrice(p.currentPrice()).currentValue(p.marketValue())
                 .currency(Currency.USD)).toList();
         double value = holdings.stream().mapToDouble(Holding::getCurrentValue).sum(), cash = a.cashBalance().doubleValue();
@@ -65,7 +65,7 @@ public class RiskController implements PortfolioApi, RiskApi {
     @Override
     public ResponseEntity<ProfitLossResponse> getProfitLoss(Long accountId) {
         ledger.owned(accountId);
-        List<HoldingProfitLoss> rows = ledger.positions(accountId).stream().map(p -> new HoldingProfitLoss().assetId(p.assetId()).symbol(p.symbol())
+        List<HoldingProfitLoss> rows = ledger.positions(accountId).stream().map(p -> new HoldingProfitLoss().symbol(p.symbol())
                 .quantity(p.quantity()).netInvested(p.costBasis()).currentValue(p.marketValue()).profitLoss(p.marketValue() - p.costBasis())
                 .profitLossPercent(p.costBasis() == 0 ? null : (p.marketValue() - p.costBasis()) / p.costBasis() * 100).currency(Currency.USD)).toList();
         return ResponseEntity.ok(new ProfitLossResponse().accountId(accountId).currency(Currency.USD).holdings(rows)
@@ -80,7 +80,7 @@ public class RiskController implements PortfolioApi, RiskApi {
     public ResponseEntity<ValueHistoryResponse> getValueHistory(Long accountId, LocalDate from, LocalDate to) {
         Ledger.Account a = ledger.owned(accountId);
         record Trade(String symbol, String kind, int quantity, double total, OffsetDateTime tradedAt) {}
-        List<Trade> trades = db.sql("SELECT a.symbol, t.transaction_type AS kind, t.quantity, t.total_amount AS total, t.transaction_date AS traded_at FROM transactions t JOIN assets a ON a.id = t.asset_id WHERE t.account_id = ? ORDER BY t.transaction_date")
+        List<Trade> trades = db.sql("SELECT symbol, transaction_type AS kind, quantity, total_amount AS total, transaction_date AS traded_at FROM transactions WHERE account_id = ? ORDER BY transaction_date")
                 .param(accountId).query(Trade.class).list();
         List<DataNotice> notices = new ArrayList<>();
         if (trades.isEmpty()) return ResponseEntity.ok(new ValueHistoryResponse().accountId(accountId).currency(Currency.USD).points(List.of()).dataNotices(notices));
@@ -131,7 +131,7 @@ public class RiskController implements PortfolioApi, RiskApi {
         for (Ledger.Position p : held) {
             int k = r.symbols().indexOf(p.symbol());
             Double v = k < 0 ? null : annualVol(r.series().get(k));
-            items.add(new RiskBreakdownItem().assetId(p.assetId()).symbol(p.symbol()).riskLevel(v == null ? RiskLevel.fromValue(p.riskLevel()) : level(v / 0.40 * 100))
+            items.add(new RiskBreakdownItem().symbol(p.symbol()).riskLevel(v == null ? RiskLevel.MEDIUM : level(v / 0.40 * 100))
                     .weight(c.weight(new Pos(p.symbol(), p.name(), p.assetType(), p.marketValue()))).volatility(v).sampleSize(k < 0 ? 0 : r.series().get(k).length));
         }
         return ResponseEntity.ok(new RiskScoreResponse().accountId(accountId).score(score).level(level(score)).strategy("VOLATILITY")
@@ -148,13 +148,9 @@ public class RiskController implements PortfolioApi, RiskApi {
         var r = c.returns();
         List<HoldingBeta> rows = new ArrayList<>();
         for (int k = 0; k < r.symbols().size(); k++)
-            rows.add(new HoldingBeta().assetId(assetId(accountId, r.symbols().get(k))).symbol(r.symbols().get(k)).beta(beta(r.series().get(k), r.benchmark())).weight(r.weights()[k]));
+            rows.add(new HoldingBeta().symbol(r.symbols().get(k)).beta(beta(r.series().get(k), r.benchmark())).weight(r.weights()[k]));
         return ResponseEntity.ok(new BetaResponse().accountId(accountId).benchmark(Analytics.BENCHMARK).holdings(rows)
                 .portfolioBeta(r.usable() ? beta(r.portfolio(), r.benchmark()) : 0).dataNotices(c.notices()));
-    }
-
-    private long assetId(long accountId, String symbol) {
-        return ledger.positions(accountId).stream().filter(p -> p.symbol().equals(symbol)).findFirst().map(Ledger.Position::assetId).orElse(0L);
     }
 
     @Override
@@ -225,7 +221,7 @@ public class RiskController implements PortfolioApi, RiskApi {
         double[] dd = drawdowns(r.portfolio());
         List<HoldingDrawdown> rows = new ArrayList<>();
         for (int k = 0; k < r.symbols().size(); k++)
-            rows.add(new HoldingDrawdown().assetId(assetId(accountId, r.symbols().get(k))).symbol(r.symbols().get(k)).maxDrawdown(min(drawdowns(r.series().get(k)))));
+            rows.add(new HoldingDrawdown().symbol(r.symbols().get(k)).maxDrawdown(min(drawdowns(r.series().get(k)))));
         List<DrawdownPoint> series = IntStream.range(0, dd.length).mapToObj(i -> new DrawdownPoint().date(r.dates().get(i)).drawdown(dd[i])).toList();
         return ResponseEntity.ok(new DrawdownResponse().accountId(accountId).maxDrawdown(r.usable() ? min(dd) : null)
                 .currentDrawdown(r.usable() ? dd[dd.length - 1] : null).holdings(rows).series(series).dataNotices(c.notices()));

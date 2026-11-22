@@ -137,3 +137,49 @@ Decisions to confirm before executing (details in the plan header):
 4. Yahoo is an unofficial fallback, on by default, with a kill switch (`YAHOO_ENABLED=false`).
 5. Shares-outstanding source fixed to the income statement; DCF rejects non-positive free cash flow.
 6. Old service repos move to `~/finrisk-archive/`; `hybrid-rag` is vendored into the main repo so Render can build it.
+
+---
+
+# Plan: live data, no asset catalog, ticker search, frontend check (2026-11-22)
+
+Status: decisions taken 2026-11-22 (70-symbol universe, Yahoo then Tiingo for the price seed, fork owns web/, SnapTrade). Waiting for go-ahead. Branch `refactor/java-monolith`.
+
+## 0. Finish verification now that Docker is on
+- `docker compose` with `postgres:16` + the backend image: Flyway on real Postgres, the app boots, `/health` says database UP.
+- Re-run the app tests against a Testcontainers Postgres (`*IT`), not only H2.
+- Build the Dockerfile (Render uses it).
+- Smoke-test every keyless source live: SEC, Yahoo, Treasury, NY Fed, World Bank, French, NBER.
+
+## 1. Remove the asset catalog (spec first, then backend, then web)
+The catalog becomes the seeded market data. Anything outside it is fetched on demand; never blocked.
+- Spec: delete the 6 `/assets` operations and the Asset schemas. `TradeRequest` takes `symbol` (unitPrice optional, defaults to the latest close). Transactions and holdings carry `symbol`, `name`, `securityType` instead of `assetId`.
+- DB: Flyway V2 adds `transactions.symbol`, drops `assets` and `asset_prices`.
+- Name, type and price come from `ReferenceData.profile` and `PriceData` (stored first, live if missing).
+- Web (done by the fork session, from an exact change list): remove the Assets pages; the trade dialog uses the search box below.
+
+## 2. Security master and search (all US tickers, typeahead)
+- Source: Nasdaq Trader symbol directory (`nasdaqlisted.txt`, `otherlisted.txt`: every US-listed stock and ETF, with an ETF flag and exchange, free, refreshed daily) joined with SEC `company_tickers.json` (CIK) and `company_tickers_mf.json` (funds). About 12k rows.
+- Store one `securities` table, refreshed weekly by the wake-up check.
+- Search is in memory in the backend (12k rows is tiny): rank exact ticker, ticker prefix, name word prefix, then contains. Zero database operations per keystroke, which matters for the 200k-operation Prisma budget. No Elasticsearch: it would cost a service to run for no gain at this size.
+- Spec: `GET /api/v1/securities/search?q=&limit=` returning `{symbol, name, type, exchange, seeded}`. Web: debounced combobox ("NVID" lists NVIDIA first, then other matches).
+
+## 3. Live seed: about 5 years for the tracked universe
+- Universe: the existing 70-symbol seed file (decided 2026-11-22). Everything else is fetched on demand when a user asks for it.
+- A one-off command `java -jar finrisk.jar --seed`, run from your machine against Prisma Postgres, resumable and rate-limited per source:
+  - prices 5 years (Yahoo first for bulk, Tiingo as fallback: Tiingo allows only 500 symbols a month);
+  - SEC profile + all XBRL statements (10 req/s, about 2 minutes);
+  - Finnhub peers, insiders, ratings, earnings (60/min);
+  - ETF holdings, macro series, factors, recessions, risk-free rates once.
+- Cost: about 70 symbols × 7 resources = about 500 rows, about 1.5k database operations, a few MB. Finnhub part about 5 minutes. One JSON row per (resource, key) keeps Prisma operations low.
+- Prints a report: what was filled, from which source, what failed.
+
+## 4. Frontend ↔ backend compatibility
+- Static: the web client is generated from the same spec (types in sync, typecheck passes). All 56 web calls are spec operations. Check why buy, sell, deposit and withdraw show as never called (probably called a different way).
+- Runtime: run Schemathesis against the running backend with a real token: every operation, every documented response checked against the spec schemas. Then run the web app with `VITE_USE_MOCKS=false` against it and click every page.
+- Report each mismatch with a fix.
+
+## 5. Seams for what comes next (design only, small code)
+- Clerk: accept Clerk JWTs through its JWKS URL when `CLERK_JWKS_URL` is set (Spring resource server), keep local JWT for dev. Users keyed by the token `sub`, created on first request. Register and login endpoints go away once Clerk is live.
+- Brokerages: a `BrokerageConnector` port; accounts get `source` (MANUAL or BROKER) and an external id; synced positions and transactions are read-only and deduplicated by external id. First adapter through an aggregator: SnapTrade (decided 2026-11-22; check its terms, pricing and broker coverage before building).
+
+## 6. Betterments list (written up after the checks)

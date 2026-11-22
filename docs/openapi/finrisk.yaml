@@ -29,8 +29,6 @@ tags:
   description: Investment accounts owned by the caller.
 - name: Transactions
   description: Buy and sell trades.
-- name: Assets
-  description: Shared asset catalog.
 - name: Portfolio
   description: Holdings and profit/loss.
 - name: Risk
@@ -55,6 +53,8 @@ tags:
   description: Data-layer operations.
 - name: Health
   description: Liveness.
+- name: Securities
+  description: Search every US-listed stock and ETF.
 paths:
   /api/v1/health:
     get:
@@ -77,7 +77,8 @@ paths:
       - Auth
       operationId: register
       summary: Register a user
-      description: Public. Limited to 10 requests per minute per IP. Fails with 409 when the email is already registered.
+      description: Public. Limited to 10 requests per minute per IP. Fails with 409 when the email is already 
+        registered.
       requestBody:
         required: true
         content:
@@ -296,8 +297,8 @@ paths:
       - Transactions
       operationId: buyAsset
       summary: Buy an asset
-      description: Own accounts only. 404 when the account or asset is unknown; 409 when cash is insufficient.
-        Debits cash and records the trade atomically.
+      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when cash is insufficient. Debits 
+        cash and records the trade atomically.
       requestBody:
         required: true
         content:
@@ -329,8 +330,8 @@ paths:
       - Transactions
       operationId: sellAsset
       summary: Sell an asset
-      description: Own accounts only. 404 when the account or asset is unknown; 409 when the held quantity
-        is insufficient.
+      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when the held quantity is 
+        insufficient.
       requestBody:
         required: true
         content:
@@ -374,13 +375,12 @@ paths:
         description: Filter by transaction type.
         schema:
           $ref: '#/components/schemas/TransactionType'
-      - name: assetId
+      - name: symbol
         in: query
         required: false
-        description: Filter by asset id.
+        description: Filter by ticker.
         schema:
-          type: integer
-          format: int64
+          type: string
       - name: from
         in: query
         required: false
@@ -412,205 +412,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
-  /api/v1/assets:
-    get:
-      tags:
-      - Assets
-      operationId: listAssets
-      summary: List assets
-      description: Any authenticated user. The catalog is shared by all users.
-      parameters:
-      - $ref: '#/components/parameters/PageParam'
-      - $ref: '#/components/parameters/SizeParam'
-      - $ref: '#/components/parameters/SortParam'
-      - name: type
-        in: query
-        required: false
-        description: Filter by asset type.
-        schema:
-          $ref: '#/components/schemas/AssetType'
-      - name: symbol
-        in: query
-        required: false
-        description: Exact match on the asset symbol (case-insensitive).
-        schema:
-          type: string
-      - name: search
-        in: query
-        required: false
-        description: Substring match on `name` (case-insensitive).
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Page of assets
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageOfAssets'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-    post:
-      tags:
-      - Assets
-      operationId: createAsset
-      summary: Register a new asset
-      description: Any authenticated user. The catalog is shared by all users. 409 when the symbol already exists.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AssetCreateRequest'
-      responses:
-        '201':
-          description: Asset created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AssetResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/assets/{id}:
-    get:
-      tags:
-      - Assets
-      operationId: getAsset
-      summary: Get an asset by id
-      description: Any authenticated user.
-      parameters:
-      - $ref: '#/components/parameters/IdPathParam'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AssetResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/assets/{id}/price:
-    put:
-      tags:
-      - Assets
-      operationId: updateAssetPrice
-      summary: Override the current price of an asset
-      description: Platform ADMIN only.
-      parameters:
-      - $ref: '#/components/parameters/IdPathParam'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - price
-              properties:
-                price:
-                  type: number
-                  format: double
-                  minimum: 0.0001
-                  description: New price in USD.
-      responses:
-        '200':
-          description: Updated asset
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AssetResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/assets/{id}/price-history:
-    get:
-      tags:
-      - Assets
-      operationId: getAssetPriceHistory
-      summary: Get historical prices for an asset (most recent first)
-      description: Any authenticated user.
-      parameters:
-      - $ref: '#/components/parameters/IdPathParam'
-      - $ref: '#/components/parameters/PageParam'
-      - $ref: '#/components/parameters/SizeParam'
-      responses:
-        '200':
-          description: Page of price points (USD)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageOfAssetPricePoints'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/assets/{id}/sync-prices:
-    post:
-      tags:
-      - Assets
-      operationId: syncAssetPrices
-      summary: Sync historical prices from market data
-      description: Any authenticated user. 503 when no market-data source could answer.
-      parameters:
-      - $ref: '#/components/parameters/IdPathParam'
-      - name: days
-        in: query
-        required: false
-        description: Number of days of history to sync.
-        schema:
-          type: integer
-          minimum: 1
-          default: 30
-      responses:
-        '200':
-          description: Number of price points synced
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - synced
-                properties:
-                  synced:
-                    type: integer
-                    description: Count of new price points inserted.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '503':
-          $ref: '#/components/responses/DataUnavailable'
   /api/v1/accounts/{accountId}/portfolio:
     get:
       tags:
@@ -799,7 +600,8 @@ paths:
       - Portfolio
       operationId: getValueHistory
       summary: Get the account value over time
-      description: Own accounts only. Daily value of the account, rebuilt from its transactions and stored prices (holdings as they were on each day, plus cash). Defaults to the last year.
+      description: Own accounts only. Daily value of the account, rebuilt from its transactions and stored prices 
+        (holdings as they were on each day, plus cash). Defaults to the last year.
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       - $ref: '#/components/parameters/FromDateQuery'
@@ -825,7 +627,8 @@ paths:
       - Risk
       operationId: getDrawdown
       summary: Get portfolio and per-holding drawdown
-      description: Own accounts only. `series` is the underwater curve of the portfolio (today's holdings applied to past prices) over the requested window.
+      description: Own accounts only. `series` is the underwater curve of the portfolio (today's holdings applied to 
+        past prices) over the requested window.
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       - $ref: '#/components/parameters/FromDateQuery'
@@ -853,7 +656,8 @@ paths:
       - Risk
       operationId: getFactorExposure
       summary: Get factor exposure
-      description: Own accounts only. Regression of the portfolio's monthly excess returns on the Fama-French factors over the window (default 60 months), plus each holding's loadings.
+      description: Own accounts only. Regression of the portfolio's monthly excess returns on the Fama-French factors 
+        over the window (default 60 months), plus each holding's loadings.
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       - name: months
@@ -885,7 +689,9 @@ paths:
       - Risk
       operationId: getGeographyExposure
       summary: Get geographic exposure
-      description: 'Own accounts only. Weight by country of each company''s domicile, from the business address in SEC `submissions` (stocks only), looking through ETFs only where their holdings are known. Positions whose domicile is unknown are grouped in one entry with iso3, country and region null. Nothing is guessed.'
+      description: 'Own accounts only. Weight by country of each company''s domicile, from the business address in SEC `submissions`
+        (stocks only), looking through ETFs only where their holdings are known. Positions whose domicile is unknown are grouped
+        in one entry with iso3, country and region null. Nothing is guessed.'
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       responses:
@@ -909,7 +715,9 @@ paths:
       - Risk
       operationId: getMonteCarlo
       summary: Simulate future account value
-      description: Own accounts only. Bootstrap simulation from the holdings' joint daily returns (default 5 years of history). Returns percentile bands of the account value per step, Value at Risk and the chance of a loss at the horizon.
+      description: Own accounts only. Bootstrap simulation from the holdings' joint daily returns (default 5 years of 
+        history). Returns percentile bands of the account value per step, Value at Risk and the chance of a loss at the 
+        horizon.
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       - name: horizonDays
@@ -950,7 +758,8 @@ paths:
       - XRay
       operationId: analyzePortfolio
       summary: Analyze a what-if portfolio
-      description: 'Any authenticated user. Analyzes positions you send (nothing is saved): look-through exposure, ownership routes, overlap, sector and country, risk contributors, costs and income. Used for X-Ray and rebalance ideas.'
+      description: 'Any authenticated user. Analyzes positions you send (nothing is saved): look-through exposure, ownership
+        routes, overlap, sector and country, risk contributors, costs and income. Used for X-Ray and rebalance ideas.'
       requestBody:
         required: true
         content:
@@ -978,7 +787,8 @@ paths:
       - Risk
       operationId: getRiskContributions
       summary: Get each position's share of portfolio volatility
-      description: Own accounts only. Euler decomposition of the portfolio's annualized volatility over the last year of daily returns.
+      description: Own accounts only. Euler decomposition of the portfolio's annualized volatility over the last year of
+        daily returns.
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       responses:
@@ -1002,7 +812,10 @@ paths:
       - XRay
       operationId: getCosts
       summary: Get fees, income and tax drag
-      description: 'Own accounts only. Fund expense ratios, dividend yield and an illustrative tax drag at the given rate (an assumption, not your tax situation). Expense ratios have no source in the data waterfall yet (SEC prospectus risk/return data would be a new source), so expense-ratio fields and fee totals are null until one is added. Dividend yield comes from stored dividends and is null when there are none.'
+      description: 'Own accounts only. Fund expense ratios, dividend yield and an illustrative tax drag at the given rate
+        (an assumption, not your tax situation). Expense ratios have no source in the data waterfall yet (SEC prospectus risk/return
+        data would be a new source), so expense-ratio fields and fee totals are null until one is added. Dividend yield comes
+        from stored dividends and is null when there are none.'
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       - name: taxRate
@@ -1034,7 +847,9 @@ paths:
       - Market
       operationId: getFundProfile
       summary: Get fund costs and classification
-      description: 'Any authenticated user. Expense ratio is null when no source has it (no source in the data waterfall today). Dividend yield is the trailing-twelve-month dividends over price, null when there are none. Style is derived from size and value factor loadings.'
+      description: 'Any authenticated user. Expense ratio is null when no source has it (no source in the data waterfall today).
+        Dividend yield is the trailing-twelve-month dividends over price, null when there are none. Style is derived from
+        size and value factor loadings.'
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -1058,7 +873,8 @@ paths:
       - Market
       operationId: getPeHistory
       summary: Get trailing P/E history
-      description: Any authenticated user. Month-end price, trailing-twelve-month diluted EPS (SEC filings, by filing date) and trailing P/E.
+      description: Any authenticated user. Month-end price, trailing-twelve-month diluted EPS (SEC filings, by filing 
+        date) and trailing P/E.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -1082,7 +898,8 @@ paths:
       - RiskProfile
       operationId: getRiskQuestionnaire
       summary: Get the risk-tolerance questionnaire
-      description: Any authenticated user. The current questions, answer options with points, parts and version. Same for everyone (docs/risk-profile.md).
+      description: Any authenticated user. The current questions, answer options with points, parts and version. Same 
+        for everyone (docs/risk-profile.md).
       responses:
         '200':
           description: OK
@@ -1104,7 +921,8 @@ paths:
       - RiskProfile
       operationId: getRiskProfile
       summary: Get the account's risk profile
-      description: Own accounts only. 404 NOT_FOUND when the account belongs to another user or when the wizard has not been completed for this account.
+      description: Own accounts only. 404 NOT_FOUND when the account belongs to another user or when the wizard has not 
+        been completed for this account.
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       responses:
@@ -1127,7 +945,10 @@ paths:
       - RiskProfile
       operationId: saveRiskProfile
       summary: Save wizard answers
-      description: 'Own accounts only. Scores the answers with the questionnaire version they were given for and stores the profile, replacing the previous one. Scoring: capacity = mean(A1..A6)/4*100, capped at 40 when A1 or A2 scores 0; willingness = (mean(B1,B2,B6,B7)*0.5 + ladder(B3..B5)*0.3 + mean(C1,C2)*0.2)/4*100; tolerance = min of the two. 400 VALIDATION_ERROR when an answer is missing or not an option of that question.'
+      description: 'Own accounts only. Scores the answers with the questionnaire version they were given for and stores the
+        profile, replacing the previous one. Scoring: capacity = mean(A1..A6)/4*100, capped at 40 when A1 or A2 scores 0;
+        willingness = (mean(B1,B2,B6,B7)*0.5 + ladder(B3..B5)*0.3 + mean(C1,C2)*0.2)/4*100; tolerance = min of the two. 400
+        VALIDATION_ERROR when an answer is missing or not an option of that question.'
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       requestBody:
@@ -1157,7 +978,9 @@ paths:
       - RiskProfile
       operationId: getRiskFit
       summary: Compare the account with its risk tolerance
-      description: 'Own accounts only. One row per metric: WITHIN (at or below 90 % of the limit), NEAR (above 90 % up to the limit), ABOVE (over the limit), UNKNOWN when an input is stale or missing (the row says why). 404 NOT_FOUND when there is no profile yet.'
+      description: 'Own accounts only. One row per metric: WITHIN (at or below 90 % of the limit), NEAR (above 90 % up to
+        the limit), ABOVE (over the limit), UNKNOWN when an input is stale or missing (the row says why). 404 NOT_FOUND when
+        there is no profile yet.'
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       responses:
@@ -1292,9 +1115,9 @@ paths:
       - Valuation
       operationId: calculateDcf
       summary: Multi-stage discounted cash flow
-      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model
-        does not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input
-        has no source.
+      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model does 
+        not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input has no 
+        source.
       requestBody:
         required: true
         content:
@@ -1326,9 +1149,9 @@ paths:
       - Valuation
       operationId: calculateDdm
       summary: Dividend discount model (Gordon or two-stage)
-      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model
-        does not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input
-        has no source.
+      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model does 
+        not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input has no 
+        source.
       requestBody:
         required: true
         content:
@@ -1360,9 +1183,9 @@ paths:
       - Valuation
       operationId: calculateLynch
       summary: Peter Lynch fair value
-      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model
-        does not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input
-        has no source.
+      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model does 
+        not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input has no 
+        source.
       requestBody:
         required: true
         content:
@@ -1394,9 +1217,9 @@ paths:
       - Valuation
       operationId: analyzePeers
       summary: Compare one metric to sector peers
-      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model
-        does not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input
-        has no source.
+      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model does 
+        not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input has no 
+        source.
       requestBody:
         required: true
         content:
@@ -1428,9 +1251,9 @@ paths:
       - Valuation
       operationId: compareValuation
       summary: Peer signal combined with DCF into a verdict
-      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model
-        does not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input
-        has no source.
+      description: Any authenticated user. 404 NOT_FOUND for an unknown ticker; 422 NOT_APPLICABLE when the model does 
+        not apply (for example non-positive inputs or too few peers); 503 DATA_UNAVAILABLE when a needed input has no 
+        source.
       requestBody:
         required: true
         content:
@@ -1462,8 +1285,8 @@ paths:
       - Market
       operationId: getPrices
       summary: Daily total-return adjusted prices
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       - name: from
@@ -1503,8 +1326,8 @@ paths:
       - Market
       operationId: getProfile
       summary: Company or fund profile
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -1530,8 +1353,8 @@ paths:
       - Market
       operationId: getPeers
       summary: Peer companies
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       - name: limit
@@ -1566,8 +1389,8 @@ paths:
       - Market
       operationId: getFundHoldings
       summary: Latest holdings of a fund or ETF
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -1637,8 +1460,8 @@ paths:
       - Fundamentals
       operationId: getStatements
       summary: Financial statements
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       - name: period
@@ -1680,8 +1503,8 @@ paths:
       - Fundamentals
       operationId: getRatios
       summary: Computed financial ratios
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data. Ratios with missing inputs are null and named in `dataNotices`.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data. Ratios with missing inputs are null and named in `dataNotices`.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -1707,7 +1530,7 @@ paths:
       - Macro
       operationId: getMacroSeries
       summary: US macro or commodity series
-      description: Any authenticated user. 503 DATA_UNAVAILABLE when no source had data. FRED-sourced data is never
+      description: Any authenticated user. 503 DATA_UNAVAILABLE when no source had data. FRED-sourced data is never 
         stored or served stale.
       parameters:
       - $ref: '#/components/parameters/SeriesIdPathParam'
@@ -1927,8 +1750,8 @@ paths:
       - Stress
       operationId: runStress
       summary: Stress-test an account
-      description: 'Own accounts only. Send exactly one of `scenarioId` or `shocks`; 404 when the scenario
-        or account is unknown. Read-only: nothing is stored.'
+      description: 'Own accounts only. Send exactly one of `scenarioId` or `shocks`; 404 when the scenario or account is unknown.
+        Read-only: nothing is stored.'
       parameters:
       - $ref: '#/components/parameters/AccountIdPathParam'
       requestBody:
@@ -1960,8 +1783,8 @@ paths:
       - Intel
       operationId: getInsiders
       summary: Insider trades (Form 4)
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       - name: since
@@ -1994,8 +1817,8 @@ paths:
       - Intel
       operationId: getInstitutional
       summary: Institutional holders (13F)
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -2021,8 +1844,8 @@ paths:
       - Intel
       operationId: getFilings
       summary: SEC filings
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       - name: forms
@@ -2071,8 +1894,8 @@ paths:
       - Intel
       operationId: getRecommendations
       summary: Analyst recommendation trend
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -2098,8 +1921,8 @@ paths:
       - Intel
       operationId: getNextEarnings
       summary: Next earnings date
-      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and
-        no stored copy had data.
+      description: Any authenticated user. 404 when the symbol is unknown; 503 DATA_UNAVAILABLE when no source and no 
+        stored copy had data.
       parameters:
       - $ref: '#/components/parameters/SymbolPathParam'
       responses:
@@ -2167,6 +1990,41 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/securities/search:
+    get:
+      tags:
+      - Securities
+      operationId: searchSecurities
+      summary: Typeahead search over every US-listed stock and ETF
+      description: 'Any authenticated user. Ranks exact ticker, then ticker prefix, then a word of the name that starts with
+        the query, then any match. Served from memory: no database read per keystroke.'
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 40
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 25
+          default: 10
+      responses:
+        '200':
+          description: Matches, best first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecuritySearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
 components:
   schemas:
     AssetType:
@@ -2578,241 +2436,12 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/AccountResponse'
-    AssetBase:
-      type: object
-      description: Common asset fields shared by every subtype.
-      required:
-      - id
-      - symbol
-      - name
-      - assetType
-      - currentPrice
-      - currency
-      - createdAt
-      properties:
-        id:
-          type: integer
-          format: int64
-        symbol:
-          type: string
-          maxLength: 20
-        name:
-          type: string
-          maxLength: 150
-        assetType:
-          $ref: '#/components/schemas/AssetType'
-        currentPrice:
-          type: number
-          format: double
-          minimum: 0.0001
-        currency:
-          $ref: '#/components/schemas/Currency'
-        defaultRiskLevel:
-          $ref: '#/components/schemas/RiskLevel'
-          description: Fallback risk level used when there is not enough price history to compute volatility.
-        createdAt:
-          type: string
-          format: date-time
-    StockResponse:
-      allOf:
-      - $ref: '#/components/schemas/AssetBase'
-      - type: object
-        required:
-        - sector
-        - exchange
-        properties:
-          sector:
-            type: string
-            maxLength: 100
-          exchange:
-            type: string
-            maxLength: 100
-    EtfResponse:
-      allOf:
-      - $ref: '#/components/schemas/AssetBase'
-      - type: object
-        required:
-        - issuer
-        properties:
-          issuer:
-            type: string
-            maxLength: 150
-          expenseRatio:
-            type: number
-            format: double
-            minimum: 0
-    BondResponse:
-      allOf:
-      - $ref: '#/components/schemas/AssetBase'
-      - type: object
-        required:
-        - interestRate
-        - maturityDate
-        - issuer
-        properties:
-          interestRate:
-            type: number
-            format: double
-            minimum: 0
-            maximum: 100
-          maturityDate:
-            type: string
-            format: date
-          issuer:
-            type: string
-            maxLength: 150
-    CryptoResponse:
-      allOf:
-      - $ref: '#/components/schemas/AssetBase'
-      - type: object
-        required:
-        - blockchain
-        properties:
-          blockchain:
-            type: string
-            maxLength: 100
-    AssetResponse:
-      oneOf:
-      - $ref: '#/components/schemas/StockResponse'
-      - $ref: '#/components/schemas/EtfResponse'
-      - $ref: '#/components/schemas/BondResponse'
-      - $ref: '#/components/schemas/CryptoResponse'
-      discriminator:
-        propertyName: assetType
-        mapping:
-          STOCK: '#/components/schemas/StockResponse'
-          ETF: '#/components/schemas/EtfResponse'
-          BOND: '#/components/schemas/BondResponse'
-          CRYPTO: '#/components/schemas/CryptoResponse'
-    AssetCreateBase:
-      type: object
-      required:
-      - symbol
-      - name
-      - assetType
-      - currentPrice
-      properties:
-        symbol:
-          type: string
-          maxLength: 20
-        name:
-          type: string
-          maxLength: 150
-        assetType:
-          $ref: '#/components/schemas/AssetType'
-        currentPrice:
-          type: number
-          format: double
-          minimum: 0.0001
-    StockCreateRequest:
-      allOf:
-      - $ref: '#/components/schemas/AssetCreateBase'
-      - type: object
-        required:
-        - sector
-        - exchange
-        properties:
-          sector:
-            type: string
-          exchange:
-            type: string
-    EtfCreateRequest:
-      allOf:
-      - $ref: '#/components/schemas/AssetCreateBase'
-      - type: object
-        required:
-        - issuer
-        properties:
-          issuer:
-            type: string
-          expenseRatio:
-            type: number
-            format: double
-            minimum: 0
-    BondCreateRequest:
-      allOf:
-      - $ref: '#/components/schemas/AssetCreateBase'
-      - type: object
-        required:
-        - interestRate
-        - maturityDate
-        - issuer
-        properties:
-          interestRate:
-            type: number
-            format: double
-            minimum: 0
-            maximum: 100
-          maturityDate:
-            type: string
-            format: date
-          issuer:
-            type: string
-    CryptoCreateRequest:
-      allOf:
-      - $ref: '#/components/schemas/AssetCreateBase'
-      - type: object
-        required:
-        - blockchain
-        properties:
-          blockchain:
-            type: string
-    AssetCreateRequest:
-      oneOf:
-      - $ref: '#/components/schemas/StockCreateRequest'
-      - $ref: '#/components/schemas/EtfCreateRequest'
-      - $ref: '#/components/schemas/BondCreateRequest'
-      - $ref: '#/components/schemas/CryptoCreateRequest'
-      discriminator:
-        propertyName: assetType
-        mapping:
-          STOCK: '#/components/schemas/StockCreateRequest'
-          ETF: '#/components/schemas/EtfCreateRequest'
-          BOND: '#/components/schemas/BondCreateRequest'
-          CRYPTO: '#/components/schemas/CryptoCreateRequest'
-    AssetPricePoint:
-      type: object
-      required:
-      - price
-      - currency
-      - recordedAt
-      properties:
-        price:
-          type: number
-          format: double
-        currency:
-          $ref: '#/components/schemas/Currency'
-        recordedAt:
-          type: string
-          format: date-time
-    PageOfAssets:
-      allOf:
-      - $ref: '#/components/schemas/PageMeta'
-      - type: object
-        required:
-        - content
-        properties:
-          content:
-            type: array
-            items:
-              $ref: '#/components/schemas/AssetResponse'
-    PageOfAssetPricePoints:
-      allOf:
-      - $ref: '#/components/schemas/PageMeta'
-      - type: object
-        required:
-        - content
-        properties:
-          content:
-            type: array
-            items:
-              $ref: '#/components/schemas/AssetPricePoint'
     TransactionResponse:
       type: object
       required:
       - id
       - accountId
-      - assetId
+      - symbol
       - transactionType
       - quantity
       - unitPrice
@@ -2826,12 +2455,10 @@ components:
         accountId:
           type: integer
           format: int64
-        assetId:
-          type: integer
-          format: int64
-        assetSymbol:
+        symbol:
           type: string
-          description: Convenience field, joined from the asset catalog.
+          pattern: ^[A-Z0-9.\-]{1,15}$
+          example: AAPL
         transactionType:
           $ref: '#/components/schemas/TransactionType'
         quantity:
@@ -2854,16 +2481,16 @@ components:
       type: object
       required:
       - accountId
-      - assetId
+      - symbol
       - quantity
-      - unitPrice
       properties:
         accountId:
           type: integer
           format: int64
-        assetId:
-          type: integer
-          format: int64
+        symbol:
+          type: string
+          pattern: ^[A-Za-z0-9.\-]{1,15}$
+          description: Any US-listed ticker. It does not need to be seeded.
         quantity:
           type: integer
           minimum: 1
@@ -2871,7 +2498,7 @@ components:
           type: number
           format: double
           minimum: 0.0001
-          description: Trade unit price in USD.
+          description: Trade unit price in USD. Defaults to the latest stored close when omitted.
     PageOfTransactions:
       allOf:
       - $ref: '#/components/schemas/PageMeta'
@@ -2886,7 +2513,6 @@ components:
     Holding:
       type: object
       required:
-      - assetId
       - symbol
       - name
       - assetType
@@ -2895,9 +2521,6 @@ components:
       - currentValue
       - currency
       properties:
-        assetId:
-          type: integer
-          format: int64
         symbol:
           type: string
         name:
@@ -2949,14 +2572,12 @@ components:
           description: cashBalance + totalHoldingsValue.
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     HoldingProfitLoss:
       type: object
       required:
-      - assetId
       - symbol
       - quantity
       - netInvested
@@ -2964,9 +2585,6 @@ components:
       - profitLoss
       - currency
       properties:
-        assetId:
-          type: integer
-          format: int64
         symbol:
           type: string
         quantity:
@@ -3010,22 +2628,17 @@ components:
           format: double
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     RiskBreakdownItem:
       type: object
       required:
-      - assetId
       - symbol
       - riskLevel
       - weight
       - volatility
       properties:
-        assetId:
-          type: integer
-          format: int64
         symbol:
           type: string
         riskLevel:
@@ -3076,21 +2689,16 @@ components:
             $ref: '#/components/schemas/RiskBreakdownItem'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     HoldingBeta:
       type: object
       required:
-      - assetId
       - symbol
       - beta
       - weight
       properties:
-        assetId:
-          type: integer
-          format: int64
         symbol:
           type: string
         beta:
@@ -3125,8 +2733,7 @@ components:
             $ref: '#/components/schemas/HoldingBeta'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     SectorAllocation:
@@ -3165,8 +2772,7 @@ components:
             $ref: '#/components/schemas/SectorAllocation'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     AssetTypeAllocation:
@@ -3219,8 +2825,7 @@ components:
             $ref: '#/components/schemas/AssetTypeAllocation'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     CorrelationResponse:
@@ -3256,19 +2861,14 @@ components:
           format: double
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     HoldingDrawdown:
       type: object
       required:
-      - assetId
       - symbol
       properties:
-        assetId:
-          type: integer
-          format: int64
         symbol:
           type: string
         maxDrawdown:
@@ -3444,7 +3044,8 @@ components:
           format: double
     MonteCarloResponse:
       type: object
-      required: [accountId, horizonDays, paths, startValue, bands, var95, cvar95, probabilityOfLoss, expectedValue, dataNotices]
+      required: [accountId, horizonDays, paths, startValue, bands, var95, cvar95, probabilityOfLoss, expectedValue, 
+          dataNotices]
       properties:
         accountId:
           type: integer
@@ -3751,7 +3352,9 @@ components:
     RiskProfileFlag:
       type: string
       enum: [B1_B2_CONFLICT, LADDER_GAP, SCORE_GAP, SAME_ANSWERS, NEVER_INVESTED]
-      description: 'B1_B2_CONFLICT: says hold at 40 % but sold everything in the last fall (B1 uses the lower). LADDER_GAP: B3-B5 choices are inconsistent. SCORE_GAP: capacity and willingness differ by more than 30 points. SAME_ANSWERS: every answer is the same option (low confidence). NEVER_INVESTED: B2 answered "never invested" (less reliable).'
+      description: 'B1_B2_CONFLICT: says hold at 40 % but sold everything in the last fall (B1 uses the lower). LADDER_GAP:
+        B3-B5 choices are inconsistent. SCORE_GAP: capacity and willingness differ by more than 30 points. SAME_ANSWERS: every
+        answer is the same option (low confidence). NEVER_INVESTED: B2 answered "never invested" (less reliable).'
     QuestionOption:
       type: object
       required: [id, label, points]
@@ -3823,7 +3426,8 @@ components:
             type: string
     RiskProfile:
       type: object
-      required: [accountId, questionnaireVersion, answers, capacityScore, willingnessScore, toleranceScore, limitedBy, band, maxDrawdown, targetVolatility, flags, completedAt]
+      required: [accountId, questionnaireVersion, answers, capacityScore, willingnessScore, toleranceScore, limitedBy, 
+          band, maxDrawdown, targetVolatility, flags, completedAt]
       properties:
         accountId:
           type: integer
@@ -3876,7 +3480,8 @@ components:
       properties:
         metric:
           type: string
-          enum: [VOLATILITY, MAX_DRAWDOWN, CURRENT_DRAWDOWN, MONTE_CARLO_LOSS_95, AVG_CORRELATION, MAX_ETF_OVERLAP, LARGEST_HOLDING, TOP3_WEIGHT]
+          enum: [VOLATILITY, MAX_DRAWDOWN, CURRENT_DRAWDOWN, MONTE_CARLO_LOSS_95, AVG_CORRELATION, MAX_ETF_OVERLAP, 
+              LARGEST_HOLDING, TOP3_WEIGHT]
         label:
           type: string
         value:
@@ -3941,13 +3546,13 @@ components:
             $ref: '#/components/schemas/HoldingDrawdown'
         series:
           type: array
-          description: Underwater curve. `drawdown` is the decline from the running peak, 0 at a new high, negative below it (-0.25 = 25 % below the peak).
+          description: Underwater curve. `drawdown` is the decline from the running peak, 0 at a new high, negative 
+            below it (-0.25 = 25 % below the peak).
           items:
             $ref: '#/components/schemas/DrawdownPoint'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     AlphaResponse:
@@ -3990,8 +3595,7 @@ components:
           - SPY
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     DownsideResponse:
@@ -4030,8 +3634,7 @@ components:
           - SPY
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     LookThroughSource:
@@ -4097,8 +3700,7 @@ components:
           description: ETFs whose holdings could not be loaded.
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     OverlapPair:
@@ -4141,8 +3743,7 @@ components:
             type: string
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     StageRequest:
@@ -4164,8 +3765,8 @@ components:
       - ticker
       - discountRate
       - terminalGrowthRate
-      description: Give `stages`, or `growthRate` with `projectionYears`. `fcf` and `sharesOutstanding` are looked
-        up when omitted. `discountRate` must be greater than `terminalGrowthRate`.
+      description: Give `stages`, or `growthRate` with `projectionYears`. `fcf` and `sharesOutstanding` are looked up 
+        when omitted. `discountRate` must be greater than `terminalGrowthRate`.
       properties:
         ticker:
           type: string
@@ -4202,8 +3803,8 @@ components:
       - ticker
       - discountRate
       - terminalGrowthRate
-      description: Give both `highGrowthYears` and `highGrowthRate` for a two-stage model, or neither for Gordon
-        growth. `discountRate` must be greater than `terminalGrowthRate`.
+      description: Give both `highGrowthYears` and `highGrowthRate` for a two-stage model, or neither for Gordon growth.
+        `discountRate` must be greater than `terminalGrowthRate`.
       properties:
         ticker:
           type: string
@@ -4522,7 +4123,8 @@ components:
           - 'null'
         domicile:
           type: [string, 'null']
-          description: ISO 3166 alpha-3 country of the company's business address (SEC submissions). Null for funds and when unknown.
+          description: ISO 3166 alpha-3 country of the company's business address (SEC submissions). Null for funds and 
+            when unknown.
         freshness:
           $ref: '#/components/schemas/Freshness'
     PeerDto:
@@ -4637,8 +4239,8 @@ components:
           format: date
         items:
           type: object
-          description: Line items keyed by `LineItem` name. Always contains REVENUE, NET_INCOME, OPERATING_CASH_FLOW
-            and CAPEX.
+          description: Line items keyed by `LineItem` name. Always contains REVENUE, NET_INCOME, OPERATING_CASH_FLOW and
+            CAPEX.
           propertyNames:
             $ref: '#/components/schemas/LineItem'
           additionalProperties:
@@ -4727,8 +4329,7 @@ components:
           $ref: '#/components/schemas/Freshness'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     ObservationDto:
@@ -4975,8 +4576,7 @@ components:
             $ref: '#/components/schemas/HoldingStress'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     InsiderTradeDto:
@@ -5167,7 +4767,7 @@ components:
           enum:
           - bmo
           - amc
-          - null
+          - 
           description: Before market open or after market close. Null when unknown.
         freshness:
           $ref: '#/components/schemas/Freshness'
@@ -5204,7 +4804,7 @@ components:
               enum:
               - bmo
               - amc
-              - null
+              - 
     SignalsResponse:
       type: object
       required:
@@ -5221,8 +4821,7 @@ components:
             $ref: '#/components/schemas/HoldingSignals'
         dataNotices:
           type: array
-          description: Every stale or missing market-data input used for this result. Empty when all inputs were
-            fresh.
+          description: Every stale or missing market-data input used for this result. Empty when all inputs were fresh.
           items:
             $ref: '#/components/schemas/DataNotice'
     ResourceStatus:
@@ -5288,6 +4887,40 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BudgetStatus'
+    SecuritySearchResult:
+      type: object
+      required:
+      - symbol
+      - name
+      - type
+      - seeded
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/SecurityType'
+        exchange:
+          type:
+          - string
+          - 'null'
+          description: Listing exchange, for example NASDAQ or NYSE ARCA.
+        seeded:
+          type: boolean
+          description: True when the data is stored ahead of time; other symbols are fetched on first use.
+    SecuritySearchResponse:
+      type: object
+      required:
+      - query
+      - results
+      properties:
+        query:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecuritySearchResult'
   parameters:
     FromDateQuery:
       name: from

@@ -1,0 +1,23 @@
+# Local stack: Postgres + backend. Production uses Prisma Postgres and Render; see backend/.env.example.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: finrisk
+      POSTGRES_USER: finrisk
+      POSTGRES_PASSWORD: finrisk
+    ports: ["55432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finrisk"]
+      interval: 3s
+      retries: 20
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      JDBC_URL: jdbc:postgresql://postgres:5432/finrisk
+      DB_USER: finrisk
+      DB_PASSWORD: finrisk
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-local-dev-secret-local-dev}
+      SEED_ON_START: "false"
+    ports: ["8080:8080"]

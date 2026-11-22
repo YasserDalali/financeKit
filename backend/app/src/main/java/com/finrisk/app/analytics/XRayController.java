@@ -60,13 +60,12 @@ public class XRayController implements XRayApi {
     public ResponseEntity<CostsResponse> getCosts(Long accountId, Double taxRate) {
         ledger.owned(accountId);
         List<Pos> pos = risk.positions(accountId);
-        Map<String, Double> expense = new HashMap<>();
-        db.sql("SELECT symbol, expense_ratio FROM assets WHERE expense_ratio IS NOT NULL").query((rs, i) -> expense.put(rs.getString(1), rs.getDouble(2))).list();
+        Map<String, Double> expense = Map.of(); // no expense-ratio source in the waterfall yet
         return ResponseEntity.ok(new CostsResponse().accountId(accountId).totalValue(pos.stream().mapToDouble(Pos::value).sum())
                 .costs(costs(pos, expense, taxRate)).dataNotices(List.of()));
     }
 
-    /** Expense ratios come only from what was entered on the asset; yields have no source yet, so income and tax drag stay null. */
+    /** No expense-ratio or yield source exists yet, so costs, income and tax drag stay null. */
     static CostSummary costs(List<Pos> pos, Map<String, Double> expense, double taxRate) {
         List<PositionCost> rows = pos.stream().map(p -> {
             Double er = expense.get(p.symbol());
