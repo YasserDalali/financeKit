@@ -20,4 +20,5 @@ services:
       DB_PASSWORD: finrisk
       JWT_SECRET: ${JWT_SECRET:-local-dev-secret-local-dev-secret-local-dev}
       SEED_ON_START: "false"
+      FINRISK_RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT:-120}
     ports: ["8080:8080"]
