@@ -52,7 +52,7 @@ public class SecuritiesController implements SecuritiesApi {
         if (all.isEmpty()) loadFromDb();
         String query = q.trim(), upper = query.toUpperCase(Locale.ROOT), lower = query.toLowerCase(Locale.ROOT);
         record Hit(Security s, int rank) {}
-        List<SecuritySearchResult> results = all.stream().map(s -> new Hit(s, rank(s, upper, lower))).filter(h -> h.rank() < 4)
+        List<SecuritySearchResult> results = all.stream().map(s -> new Hit(s, rank(s, upper, lower))).filter(h -> h.rank() < 5)
                 .sorted(Comparator.comparingInt(Hit::rank).thenComparing(h -> !seeded.containsKey(h.s().symbol()))
                         .thenComparingInt(h -> h.s().symbol().length()).thenComparing(h -> h.s().symbol()))
                 .limit(limit).map(h -> new SecuritySearchResult().symbol(h.s().symbol()).name(h.s().name()).type(SecurityType.fromValue(h.s().type()))
@@ -60,14 +60,34 @@ public class SecuritiesController implements SecuritiesApi {
         return ResponseEntity.ok(new SecuritySearchResponse().query(query).results(results));
     }
 
-    /** 0 exact ticker, 1 ticker prefix, 2 a name word starting with the query, 3 contains, 4 no match. */
+    /** 0 exact ticker, 1 ticker prefix, 2 a name word starting with the query, 3 contains, 4 typo match, 5 no match. */
     static int rank(Security s, String upper, String lower) {
         if (s.symbol().equals(upper)) return 0;
         if (s.symbol().startsWith(upper)) return 1;
         String name = s.name().toLowerCase(Locale.ROOT);
         if (name.startsWith(lower) || name.contains(" " + lower)) return 2;
         if (name.contains(lower) || s.symbol().contains(upper)) return 3;
-        return 4;
+        if (lower.length() >= 4) { // typos: one edit, two for long queries; a swap of two letters counts as one
+            int allowed = lower.length() >= 7 ? 2 : 1;
+            for (String word : name.split("[^a-z0-9]+"))
+                for (int len = lower.length() - allowed; len <= lower.length() + allowed; len++)
+                    if (len >= 3 && len <= word.length() && distance(word.substring(0, len), lower) <= allowed) return 4;
+        }
+        return 5;
+    }
+
+    /** Edit distance where swapping two neighbouring letters counts as one edit (optimal string alignment). */
+    static int distance(String a, String b) {
+        int[][] d = new int[a.length() + 1][b.length() + 1];
+        for (int i = 0; i <= a.length(); i++) d[i][0] = i;
+        for (int j = 0; j <= b.length(); j++) d[0][j] = j;
+        for (int i = 1; i <= a.length(); i++)
+            for (int j = 1; j <= b.length(); j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                d[i][j] = Math.min(Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1), d[i - 1][j - 1] + cost);
+                if (i > 1 && j > 1 && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+        return d[a.length()][b.length()];
     }
 
     private synchronized void loadFromDb() {

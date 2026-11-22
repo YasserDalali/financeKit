@@ -73,20 +73,31 @@ public class MarketController implements MarketApi, FundamentalsApi, MacroApi {
         return ResponseEntity.ok(r);
     }
 
-    /** Month-end price over trailing EPS. ponytail: trailing = latest fiscal-year diluted EPS filed by that month (not a 4-quarter sum). */
+    /** Month-end price over trailing-twelve-month EPS: the last four quarters filed by that month (latest annual EPS as fallback). */
     @Override
     public ResponseEntity<PeHistoryResponse> getPeHistory(String symbol) {
         var px = need(prices.daily(symbol, LocalDate.now().minusYears(10), null), "prices for " + symbol);
+        List<Statement> quarters = fundamentals.statements(symbol, "QUARTER", 12).map(Sourced::value).orElse(List.of());
         List<Statement> annual = fundamentals.statements(symbol, "ANNUAL", 12).map(Sourced::value).orElse(List.of());
         Map<YearMonth, Close> monthEnd = new TreeMap<>();
         px.value().forEach(c -> monthEnd.put(YearMonth.from(c.date()), c));
         List<PePoint> points = new ArrayList<>();
         monthEnd.values().forEach(c -> {
-            Double eps = annual.stream().filter(st -> st.filed() != null && !st.filed().isAfter(c.date()) && st.items().containsKey("EPS_DILUTED"))
+            Double eps = ttm(quarters, c.date());
+            if (eps == null) eps = annual.stream().filter(st -> st.filed() != null && !st.filed().isAfter(c.date()) && st.items().containsKey("EPS_DILUTED"))
                     .max(Comparator.comparing(Statement::periodEnd)).map(st -> st.items().get("EPS_DILUTED")).orElse(null);
-            points.add(new PePoint().date(c.date()).price(c.value()).epsTtm(eps).pe(eps == null || eps <= 0 ? null : c.value() / eps));
+            Double e = eps;
+            points.add(new PePoint().date(c.date()).price(c.value()).epsTtm(e).pe(e == null || e <= 0 ? null : c.value() / e));
         });
         return ResponseEntity.ok(new PeHistoryResponse().symbol(SymbolPolicy.normalize(symbol)).points(points).freshness(fresh(px)));
+    }
+
+    /** Sum of diluted EPS over the four latest quarters filed by the date, when they span about a year. */
+    static Double ttm(List<Statement> quarters, LocalDate at) {
+        List<Statement> known = quarters.stream().filter(q -> q.filed() != null && !q.filed().isAfter(at) && q.items().containsKey("EPS_DILUTED"))
+                .sorted(Comparator.comparing(Statement::periodEnd).reversed()).limit(4).toList();
+        if (known.size() < 4 || java.time.temporal.ChronoUnit.DAYS.between(known.get(3).periodEnd(), known.get(0).periodEnd()) > 300) return null;
+        return known.stream().mapToDouble(q -> q.items().get("EPS_DILUTED")).sum();
     }
 
     @Override

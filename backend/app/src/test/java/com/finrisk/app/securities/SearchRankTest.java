@@ -15,6 +15,8 @@ class SearchRankTest {
         assertThat(SecuritiesController.rank(other, "NVID", "nvid")).isEqualTo(2);
         assertThat(SecuritiesController.rank(nvidia, "NVDA", "nvda")).isZero();
         assertThat(SecuritiesController.rank(nvidia, "NV", "nv")).isEqualTo(1);
-        assertThat(SecuritiesController.rank(nvidia, "XYZ", "xyz")).isEqualTo(4);
+        assertThat(SecuritiesController.rank(nvidia, "XYZ", "xyz")).isEqualTo(5);
+        assertThat(SecuritiesController.rank(nvidia, "NIVDIA", "nivdia")).isEqualTo(4); // typo still finds NVIDIA
+        assertThat(SecuritiesController.rank(new Security("AAPL", "Apple Inc. - Common Stock", "STOCK", "NASDAQ"), "APPEL", "appel")).isEqualTo(4);
     }
 }
