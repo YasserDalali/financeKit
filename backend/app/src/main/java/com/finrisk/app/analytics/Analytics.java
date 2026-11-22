@@ -41,7 +41,17 @@ public class Analytics {
         public double weight(Pos p) { return total == 0 ? 0 : p.value() / total; }
     }
 
+    /** Same positions and window within 3 minutes: reuse the aligned returns (a risk page makes about 10 calls). */
+    private final com.github.benmanes.caffeine.cache.Cache<String, Context> recent = com.github.benmanes.caffeine.cache.Caffeine.newBuilder()
+            .maximumSize(500).expireAfterWrite(java.time.Duration.ofMinutes(3)).build();
+
     public Context load(List<Pos> positions, int lookbackDays) {
+        String key = lookbackDays + "|" + positions;
+        Context c = recent.get(key, k -> compute(positions, lookbackDays));
+        return new Context(c.positions(), c.total(), c.returns(), new ArrayList<>(c.notices())); // callers append notices
+    }
+
+    private Context compute(List<Pos> positions, int lookbackDays) {
         double total = positions.stream().mapToDouble(Pos::value).sum();
         List<DataNotice> notices = new ArrayList<>();
         LocalDate from = LocalDate.now().minusDays(lookbackDays);
