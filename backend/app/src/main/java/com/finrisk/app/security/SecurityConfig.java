@@ -46,7 +46,23 @@ public class SecurityConfig {
 
     @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
 
-    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
+    /**
+     * Local HS256 tokens by default. With CLERK_JWKS_URL set, Clerk session tokens (RS256) are accepted too, so the switch
+     * to Clerk needs no backend release. ponytail: drop the local branch and /auth once Clerk is the only sign-in.
+     */
+    @Bean
+    JwtDecoder jwtDecoder(SecretKey key, @Value("${CLERK_JWKS_URL:}") String clerkJwks) {
+        JwtDecoder local = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        if (clerkJwks.isBlank()) return local;
+        JwtDecoder clerk = NimbusJwtDecoder.withJwkSetUri(clerkJwks).build();
+        return token -> {
+            try {
+                return local.decode(token);
+            } catch (org.springframework.security.oauth2.jwt.JwtException e) {
+                return clerk.decode(token);
+            }
+        };
+    }
 
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 

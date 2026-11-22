@@ -90,7 +90,8 @@ public class MarketController implements MarketApi, FundamentalsApi, MacroApi {
     }
 
     @Override
-    public ResponseEntity<RateSeriesResponse> getRiskFreeRates(Tenor tenor, LocalDate from, LocalDate to) {
+    public ResponseEntity<RateSeriesResponse> getRiskFreeRates(Tenor tenorParam, LocalDate from, LocalDate to) {
+        Tenor tenor = tenorParam == null ? Tenor.M3 : tenorParam; // spec default; the generator drops defaults on $ref enums
         var s = need(prices.riskFree(tenor.getValue(), from == null ? LocalDate.now().minusYears(1) : from, to), "risk-free rates");
         return ResponseEntity.ok(new RateSeriesResponse().tenor(tenor).freshness(fresh(s))
                 .points(s.value().stream().map(c -> new RatePointDto().date(c.date()).rate(c.value())).toList()));
@@ -99,7 +100,8 @@ public class MarketController implements MarketApi, FundamentalsApi, MacroApi {
     // ---- fundamentals ---------------------------------------------------------------------------------------------------
 
     @Override
-    public ResponseEntity<StatementsResponse> getStatements(String symbol, PeriodType period, Integer years) {
+    public ResponseEntity<StatementsResponse> getStatements(String symbol, PeriodType periodParam, Integer years) {
+        PeriodType period = periodParam == null ? PeriodType.ANNUAL : periodParam; // spec default
         var s = need(fundamentals.statements(symbol, period.getValue(), years), "statements for " + symbol);
         return ResponseEntity.ok(new StatementsResponse().symbol(SymbolPolicy.normalize(symbol)).periodType(period).freshness(fresh(s))
                 .statements(s.value().stream().map(st -> new StatementDto().periodEnd(st.periodEnd()).periodType(PeriodType.fromValue(st.periodType()))

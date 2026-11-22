@@ -29,8 +29,11 @@ public class WakeUpRefresh {
     private final ReferenceData reference;
     private final FundamentalsData fundamentals;
     private final boolean enabled;
+    private final com.finrisk.app.securities.SecuritiesController securities;
 
-    public WakeUpRefresh(PriceData prices, ReferenceData reference, FundamentalsData fundamentals, @Value("${finrisk.seed-on-start:true}") boolean enabled) {
+    public WakeUpRefresh(PriceData prices, ReferenceData reference, FundamentalsData fundamentals, com.finrisk.app.securities.SecuritiesController securities,
+                         @Value("${finrisk.seed-on-start:true}") boolean enabled) {
+        this.securities = securities;
         this.prices = prices;
         this.reference = reference;
         this.fundamentals = fundamentals;
@@ -38,14 +41,19 @@ public class WakeUpRefresh {
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    public void onWake() {
-        if (!enabled) return;
+    public void onWake(ApplicationReadyEvent event) {
+        if (!enabled || event.getArgs() != null && java.util.Arrays.asList(event.getArgs()).contains("--seed")) return; // --seed runs its own walk
         Thread t = new Thread(this::refresh, "wake-up-refresh");
         t.setDaemon(true);
         t.start();
     }
 
     void refresh() {
+        try {
+            securities.refreshIfDue();
+        } catch (RuntimeException e) {
+            log.warn("Security master refresh failed: {}", e.toString());
+        }
         String[] symbols;
         try (InputStream in = WakeUpRefresh.class.getResourceAsStream("/seed-universe.txt")) {
             symbols = Arrays.stream(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\s+"))
