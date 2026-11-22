@@ -297,8 +297,8 @@ paths:
       - Transactions
       operationId: buyAsset
       summary: Buy an asset
-      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when cash is insufficient. Debits 
-        cash and records the trade atomically.
+      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when cash is 
+        insufficient. Debits cash and records the trade atomically.
       requestBody:
         required: true
         content:
@@ -330,8 +330,8 @@ paths:
       - Transactions
       operationId: sellAsset
       summary: Sell an asset
-      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when the held quantity is 
-        insufficient.
+      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when the held 
+        quantity is insufficient.
       requestBody:
         required: true
         content:
@@ -867,6 +867,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/DataUnavailable'
   /api/v1/market/{symbol}/pe-history:
     get:
       tags:
@@ -892,6 +894,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/DataUnavailable'
   /api/v1/risk-profile/questionnaire:
     get:
       tags:
