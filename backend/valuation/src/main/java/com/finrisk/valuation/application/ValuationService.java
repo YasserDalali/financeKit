@@ -119,7 +119,7 @@ public class ValuationService {
         }
         PeerStats stats;
         try {
-            stats = PeerStats.of(peerMetrics(profile.sector(), c.metric()));
+            stats = PeerStats.of(peerMetrics(c.ticker(), c.metric()));
         } catch (InsufficientPeerDataException e) {
             throw new InsufficientPeerDataException(
                     e.getMessage() + " (market data sources may be unavailable or rate limited)");
@@ -140,8 +140,8 @@ public class ValuationService {
     }
 
     /** One metric lookup per peer, in parallel on virtual threads. A peer that fails or has no value counts as null. */
-    private List<Double> peerMetrics(String sector, ValuationMetric metric) {
-        List<Peer> peers = marketData.fetchPeers(sector, PEER_LIMIT);
+    private List<Double> peerMetrics(String ticker, ValuationMetric metric) {
+        List<Peer> peers = marketData.fetchPeers(ticker, PEER_LIMIT);
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<Double>> futures = peers.stream()
                     .map(p -> executor.submit(() ->

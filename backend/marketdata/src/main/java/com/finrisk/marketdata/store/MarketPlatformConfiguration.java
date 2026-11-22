@@ -33,4 +33,8 @@ public class MarketPlatformConfiguration {
 
     @Bean
     MarketStore marketStore(JdbcClient db) { return new MarketStore(db); }
+
+    /** The valuation port, answered from the same waterfalls and store. */
+    @Bean
+    com.finrisk.marketdata.MarketData marketData(MarketDataService service) { return new PortBackedMarketData(service, service, service); }
 }
