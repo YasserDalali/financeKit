@@ -39,7 +39,7 @@ public class ValuationExceptionHandler {
 
     @ExceptionHandler(TickerNotFoundException.class)
     ResponseEntity<ApiError> tickerNotFound(TickerNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError("TICKER_NOT_FOUND", ex.getMessage(), Map.of()));
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError("NOT_FOUND", ex.getMessage(), Map.of()));
     }
 
     @ExceptionHandler({ValuationNotApplicableException.class, InsufficientPeerDataException.class})
