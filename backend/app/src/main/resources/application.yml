@@ -1,0 +1,15 @@
+server:
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/finrisk}
+    username: ${DB_USER:finrisk}
+    password: ${DB_PASSWORD:finrisk}
+    hikari:
+      maximum-pool-size: 5
+  flyway:
+    locations: classpath:db/migration
+finrisk:
+  jwt-secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  seed-on-start: ${SEED_ON_START:true}

@@ -22,9 +22,11 @@
   </properties>
 
   <modules>
+    <module>api</module>
     <module>marketdata-api</module>
     <module>marketdata</module>
     <module>valuation</module>
+    <module>app</module>
   </modules>
 
   <dependencyManagement>
@@ -39,7 +41,7 @@
         <groupId>com.finrisk</groupId><artifactId>valuation</artifactId><version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.finrisk</groupId><artifactId>risk</artifactId><version>${project.version}</version>
+        <groupId>com.finrisk</groupId><artifactId>api</artifactId><version>${project.version}</version>
       </dependency>
       <dependency>
         <groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><version>${archunit.version}</version>
