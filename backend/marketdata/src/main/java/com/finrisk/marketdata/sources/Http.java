@@ -24,7 +24,7 @@ public final class Http {
     public static final Map<String, int[]> LIMITS = Map.of(
             "sec", new int[]{500, 0, 0, 0}, "tiingo", new int[]{0, 50, 1000, 0}, "finnhub", new int[]{55, 0, 0, 0},
             "bls", new int[]{0, 0, 450, 0}, "fred", new int[]{110, 0, 0, 0}, "comtrade", new int[]{0, 0, 450, 0},
-            "yahoo", new int[]{60, 0, 0, 0}, "nasdaqtrader", new int[]{10, 0, 0, 0});
+            "yahoo", new int[]{60, 0, 0, 0}, "nasdaqtrader", new int[]{10, 0, 0, 0}, "openfigi", new int[]{24, 0, 0, 0});
 
     /** Calls per source: {this minute, this hour, today, this month}, plus the window each counter belongs to. */
     public static final Map<String, int[]> USAGE = new java.util.concurrent.ConcurrentHashMap<>();
@@ -71,6 +71,27 @@ public final class Http {
     }
 
     public JsonNode json(String source, String url) { return json(source, url, Map.of()); }
+
+    /** POST a JSON body; same status rules as GET. */
+    public JsonNode post(String source, String url, String body, Map<String, String> headers) {
+        spend(source);
+        try {
+            var b = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).timeout(java.time.Duration.ofSeconds(30))
+                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(body));
+            headers.forEach(b::header);
+            var r = CLIENT.send(b.build(), java.net.http.HttpResponse.BodyHandlers.ofString());
+            if (r.statusCode() == 404) return null;
+            if (r.statusCode() != 200) throw new SourceUnavailableException(source + " returned HTTP " + r.statusCode());
+            return json.readTree(r.body());
+        } catch (IOException e) {
+            throw new SourceUnavailableException(source + " unreachable: " + e.getClass().getSimpleName());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new SourceUnavailableException(source + " interrupted");
+        }
+    }
+
+    private static final java.net.http.HttpClient CLIENT = java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(10)).build();
 
     public static String enc(String v) { return URLEncoder.encode(v, StandardCharsets.UTF_8); }
 

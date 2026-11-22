@@ -24,7 +24,7 @@ public class DataController implements DataApi {
     /** Layer order per stored resource, as built in MarketDataService. */
     private static final Map<String, List<String>> LAYERS = Map.ofEntries(
             Map.entry("prices", List.of("tiingo", "yahoo")), Map.entry("risk_free", List.of("treasury")),
-            Map.entry("profile", List.of("sec", "yahoo")), Map.entry("peers", List.of("finnhub")), Map.entry("fund_holdings", List.of("yahoo")),
+            Map.entry("profile", List.of("sec", "yahoo")), Map.entry("peers", List.of("finnhub")), Map.entry("fund_holdings", List.of("sec-nport", "yahoo")),
             Map.entry("statements", List.of("sec")), Map.entry("macro_series", List.of("bls", "nyfed", "treasury", "eia", "fred (live only)")),
             Map.entry("country_series", List.of("worldbank")), Map.entry("factors", List.of("french")), Map.entry("recessions", List.of("nber")),
             Map.entry("trade_flows", List.of("comtrade")), Map.entry("insiders", List.of("sec", "finnhub")), Map.entry("institutional", List.of("yahoo")),
