@@ -120,7 +120,7 @@ class ValuationControllerTest {
         postJson("dcf", """
                 {"ticker":"ZZZ","fcf":100,"sharesOutstanding":10,"discountRate":0.10,"terminalGrowthRate":0}""")
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("TICKER_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
     @Test
