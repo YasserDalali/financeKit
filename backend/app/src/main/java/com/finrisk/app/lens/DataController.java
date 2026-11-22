@@ -29,10 +29,6 @@ public class DataController implements DataApi {
             Map.entry("country_series", List.of("worldbank")), Map.entry("factors", List.of("french")), Map.entry("recessions", List.of("nber")),
             Map.entry("trade_flows", List.of("comtrade")), Map.entry("insiders", List.of("finnhub")), Map.entry("institutional", List.of("yahoo")),
             Map.entry("filings", List.of("sec")), Map.entry("ratings", List.of("finnhub")), Map.entry("earnings", List.of("finnhub")));
-    /** Published free-tier limits: per minute, per day, per month (0 = none published). */
-    private static final Map<String, int[]> LIMITS = Map.of("sec", new int[]{600, 0, 0}, "tiingo", new int[]{0, 1000, 0},
-            "finnhub", new int[]{60, 0, 0}, "bls", new int[]{0, 500, 0}, "fred", new int[]{120, 0, 0}, "comtrade", new int[]{0, 500, 0});
-
     private final JdbcClient db;
     private final MarketDataService service;
 
@@ -52,8 +48,8 @@ public class DataController implements DataApi {
             return new ResourceStatus().resource(r).layers(LAYERS.get(r)).storedKeys(stored).staleKeys(stale).lastSuccess(last);
         }).toList();
         List<BudgetStatus> budgets = service.sourceAvailability().entrySet().stream().filter(Map.Entry::getValue).map(e -> {
-            int[] used = Http.USAGE.getOrDefault(e.getKey(), new int[2]), lim = LIMITS.getOrDefault(e.getKey(), new int[3]);
-            return new BudgetStatus().source(e.getKey()).usedToday(used[0]).usedThisMonth(used[1]).perMinute(lim[0]).perDay(lim[1]).perMonth(lim[2]);
+            int[] used = Http.USAGE.getOrDefault(e.getKey(), new int[4]), lim = Http.LIMITS.getOrDefault(e.getKey(), new int[4]);
+            return new BudgetStatus().source(e.getKey()).usedToday(used[2]).usedThisMonth(used[3]).perMinute(lim[0]).perDay(lim[2]).perMonth(lim[3]);
         }).toList();
         return ResponseEntity.ok(new DataStatusResponse().resources(resources).budgets(budgets));
     }
