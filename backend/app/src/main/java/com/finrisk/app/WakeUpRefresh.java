@@ -29,10 +29,12 @@ public class WakeUpRefresh {
     private final ReferenceData reference;
     private final FundamentalsData fundamentals;
     private final boolean enabled;
+    private final boolean directory;
     private final com.finrisk.app.securities.SecuritiesController securities;
 
     public WakeUpRefresh(PriceData prices, ReferenceData reference, FundamentalsData fundamentals, com.finrisk.app.securities.SecuritiesController securities,
-                         @Value("${finrisk.seed-on-start:true}") boolean enabled) {
+                         @Value("${finrisk.seed-on-start:true}") boolean enabled, @Value("${finrisk.directory-refresh:true}") boolean directory) {
+        this.directory = directory;
         this.securities = securities;
         this.prices = prices;
         this.reference = reference;
@@ -42,7 +44,8 @@ public class WakeUpRefresh {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onWake(ApplicationReadyEvent event) {
-        if (!enabled || event.getArgs() != null && java.util.Arrays.asList(event.getArgs()).contains("--seed")) return; // --seed runs its own walk
+        if (!directory && !enabled) return;
+        if (event.getArgs() != null && java.util.Arrays.asList(event.getArgs()).contains("--seed")) return; // --seed runs its own walk
         Thread t = new Thread(this::refresh, "wake-up-refresh");
         t.setDaemon(true);
         t.start();
@@ -50,10 +53,11 @@ public class WakeUpRefresh {
 
     void refresh() {
         try {
-            securities.refreshIfDue();
+            if (directory) securities.refreshIfDue();
         } catch (RuntimeException e) {
             log.warn("Security master refresh failed: {}", e.toString());
         }
+        if (!enabled) return; // SEED_ON_START=false skips the seed walk; the ticker directory above always refreshes
         String[] symbols;
         try (InputStream in = WakeUpRefresh.class.getResourceAsStream("/seed-universe.txt")) {
             symbols = Arrays.stream(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\s+"))

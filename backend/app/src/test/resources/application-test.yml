@@ -6,3 +6,4 @@ spring:
 finrisk:
   admin-email: admin@example.com
   seed-on-start: false
+  directory-refresh: false
