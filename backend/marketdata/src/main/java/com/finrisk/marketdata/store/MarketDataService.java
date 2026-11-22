@@ -33,9 +33,11 @@ public class MarketDataService implements PriceData, ReferenceData, Fundamentals
     private final FinnhubSource finnhub;
     private final TreasurySource treasury;
     private final MacroSources macro;
+    private final NportSource nport;
 
     public MarketDataService(Waterfall w, SecSource sec, TiingoSource tiingo, YahooSource yahoo, FinnhubSource finnhub,
-                             TreasurySource treasury, MacroSources macro) {
+                             TreasurySource treasury, MacroSources macro, NportSource nport) {
+        this.nport = nport;
         this.w = w;
         this.sec = sec;
         this.tiingo = tiingo;
@@ -103,6 +105,7 @@ public class MarketDataService implements PriceData, ReferenceData, Fundamentals
         if (!SymbolPolicy.isValid(fund)) return Optional.empty();
         String s = norm(fund);
         return w.get("fund_holdings", s, HOLDINGS, new TypeReference<FundHoldings>() {}, List.of(
+                layer(NportSource.NAME, true, () -> nport.holdings(s)),
                 layer("yahoo", true, () -> {
                     List<Holding> h = yahoo.etfHoldings(s).stream().map(e -> new Holding(e.symbol(), e.name(), e.weight().doubleValue())).toList();
                     return h.isEmpty() ? Optional.empty()

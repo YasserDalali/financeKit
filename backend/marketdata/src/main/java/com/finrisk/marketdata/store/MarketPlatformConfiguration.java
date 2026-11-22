@@ -22,13 +22,14 @@ public class MarketPlatformConfiguration {
             @Value("${SEC_USER_AGENT:FinRisk personal project admin@example.com}") String secAgent,
             @Value("${TIINGO_API_KEY:}") String tiingo, @Value("${FINNHUB_API_KEY:}") String finnhub,
             @Value("${BLS_API_KEY:}") String bls, @Value("${EIA_API_KEY:}") String eia,
-            @Value("${FRED_API_KEY:}") String fred, @Value("${COMTRADE_API_KEY:}") String comtrade) {
+            @Value("${FRED_API_KEY:}") String fred, @Value("${COMTRADE_API_KEY:}") String comtrade,
+            @Value("${OPENFIGI_API_KEY:}") String openfigi) {
         ObjectMapper json = new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         Http http = new Http(new JdkHttpFetcher());
         Clock clock = Clock.systemUTC();
         return new MarketDataService(new Waterfall(new MarketStore(db), json, clock), new SecSource(http, secAgent), new TiingoSource(http, tiingo),
                 new YahooSource(new JdkHttpFetcher(), clock), new FinnhubSource(http, finnhub), new TreasurySource(http),
-                new MacroSources(http, bls, eia, fred, comtrade));
+                new MacroSources(http, bls, eia, fred, comtrade), new NportSource(http, secAgent, openfigi));
     }
 
     @Bean
