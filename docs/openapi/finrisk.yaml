@@ -1897,6 +1897,29 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+  /api/v1/accounts/sample:
+    post:
+      tags:
+      - Accounts
+      operationId: createSampleAccount
+      summary: Open an account with a randomized test portfolio
+      description: Own accounts only. Builds an account named "Sample portfolio" with 6 to 10 randomly chosen stocks and
+        ETFs from the tracked universe, random quantities, and buys spread over the last year at the closing price of 
+        each day, plus a little cash. Every call gives a different portfolio. 503 DATA_UNAVAILABLE when too few symbols 
+        have stored prices.
+      responses:
+        '201':
+          description: Account created with its trade history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/DataUnavailable'
 components:
   schemas:
     AssetType:

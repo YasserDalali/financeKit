@@ -32,10 +32,18 @@ public class AccountsController implements AccountsApi, TransactionsApi {
 
     private final JdbcClient db;
     private final Ledger ledger;
+    private final SamplePortfolio sample;
 
-    public AccountsController(JdbcClient db, Ledger ledger) {
+    public AccountsController(JdbcClient db, Ledger ledger, SamplePortfolio sample) {
         this.db = db;
         this.ledger = ledger;
+        this.sample = sample;
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<AccountResponse> createSampleAccount() {
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto(ledger.owned(sample.create(CurrentUser.id()))));
     }
 
     @Override
