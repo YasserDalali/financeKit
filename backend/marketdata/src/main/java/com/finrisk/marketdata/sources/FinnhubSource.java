@@ -24,6 +24,13 @@ public final class FinnhubSource {
 
     private JsonNode get(String path) { return http.json(NAME, BASE + path + (path.contains("?") ? "&" : "?") + "token=" + Http.enc(key)); }
 
+    /** profile2 logo; an empty string when Finnhub knows the symbol but has no logo (funds), so that answer is stored too. */
+    public Optional<String> logo(String symbol) {
+        JsonNode n = get("/stock/profile2?symbol=" + Http.enc(symbol));
+        if (n == null || !n.isObject()) return Optional.empty();
+        return Optional.of(n.path("logo").asText(""));
+    }
+
     public Optional<List<Peer>> peers(String symbol, int limit) {
         JsonNode n = get("/stock/peers?symbol=" + Http.enc(symbol));
         if (n == null || !n.isArray()) return Optional.empty();

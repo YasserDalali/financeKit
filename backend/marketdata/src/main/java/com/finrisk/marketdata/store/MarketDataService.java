@@ -91,6 +91,15 @@ public class MarketDataService implements PriceData, ReferenceData, Fundamentals
                         .map(p -> new Profile(s, p.companyName(), yahooSector(p.sector()), "STOCK", p.industry(), null)))));
     }
 
+    /** Logos change rarely: fresh for a year, and a stored copy may be served for ten (a stale logo beats none). */
+    @Override
+    public Optional<Sourced<String>> logo(String symbol) {
+        if (!SymbolPolicy.isValid(symbol)) return Optional.empty();
+        String s = norm(symbol);
+        return w.get("logo", s, Policy.of(ofDays(365), ofDays(3650)), new TypeReference<String>() {}, List.of(
+                layer(FinnhubSource.NAME, finnhub.available(), () -> finnhub.logo(s))));
+    }
+
     @Override
     public Optional<Sourced<List<Peer>>> peers(String symbol, int limit) {
         if (!SymbolPolicy.isValid(symbol)) return Optional.empty();
@@ -278,6 +287,7 @@ public class MarketDataService implements PriceData, ReferenceData, Fundamentals
             case "prices", "risk_free", "insiders", "filings", "earnings" -> ofDays(1);
             case "ratings", "statements" -> ofDays(7);
             case "profile" -> ofDays(90);
+            case "logo" -> ofDays(365);
             default -> ofDays(30);
         };
     }

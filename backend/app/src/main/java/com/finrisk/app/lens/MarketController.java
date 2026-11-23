@@ -45,7 +45,8 @@ public class MarketController implements MarketApi, FundamentalsApi, MacroApi {
         var s = need(reference.profile(symbol), "a profile for " + symbol);
         var p = s.value();
         return ResponseEntity.ok(new ProfileResponse().symbol(p.symbol()).name(p.name()).sector(Sector.fromValue(p.sector()))
-                .type(SecurityType.fromValue(p.type())).industry(p.industry()).domicile(p.domicile()).freshness(fresh(s)));
+                .type(SecurityType.fromValue(p.type())).industry(p.industry()).domicile(p.domicile()).freshness(fresh(s))
+                .logoUrl(reference.logo(symbol).map(l -> l.value().isBlank() ? null : java.net.URI.create(l.value())).orElse(null)));
     }
 
     @Override
