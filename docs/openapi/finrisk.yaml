@@ -28,7 +28,7 @@ tags:
 - name: Accounts
   description: Investment accounts owned by the caller.
 - name: Transactions
-  description: Buy and sell trades.
+  description: Trade history of an account (read-only).
 - name: Portfolio
   description: Holdings and profit/loss.
 - name: Risk
@@ -223,138 +223,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/accounts/{id}/deposit:
-    post:
-      tags:
-      - Accounts
-      operationId: depositCash
-      summary: Deposit USD into an account
-      description: Own accounts only.
-      parameters:
-      - $ref: '#/components/parameters/IdPathParam'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CashMovementRequest'
-      responses:
-        '200':
-          description: Updated account
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AccountResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/accounts/{id}/withdraw:
-    post:
-      tags:
-      - Accounts
-      operationId: withdrawCash
-      summary: Withdraw USD from an account
-      description: Own accounts only. 409 when the cash balance is insufficient.
-      parameters:
-      - $ref: '#/components/parameters/IdPathParam'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CashMovementRequest'
-      responses:
-        '200':
-          description: Updated account
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AccountResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/transactions/buy:
-    post:
-      tags:
-      - Transactions
-      operationId: buyAsset
-      summary: Buy an asset
-      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when cash is 
-        insufficient. Debits cash and records the trade atomically.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TradeRequest'
-      responses:
-        '201':
-          description: Buy transaction recorded
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TransactionResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-  /api/v1/transactions/sell:
-    post:
-      tags:
-      - Transactions
-      operationId: sellAsset
-      summary: Sell an asset
-      description: Own accounts only. 404 when the account is unknown or no source knows the ticker; 409 when the held 
-        quantity is insufficient.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TradeRequest'
-      responses:
-        '201':
-          description: Sell transaction recorded
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TransactionResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/RateLimited'
   /api/v1/accounts/{accountId}/transactions:
@@ -2419,16 +2287,6 @@ components:
           minimum: 0
           default: 0
           description: Optional opening USD deposit.
-    CashMovementRequest:
-      type: object
-      required:
-      - amount
-      properties:
-        amount:
-          type: number
-          format: double
-          minimum: 0.01
-          description: USD amount to deposit or withdraw.
     PageOfAccounts:
       allOf:
       - $ref: '#/components/schemas/PageMeta'
@@ -2481,28 +2339,6 @@ components:
         transactionDate:
           type: string
           format: date-time
-    TradeRequest:
-      type: object
-      required:
-      - accountId
-      - symbol
-      - quantity
-      properties:
-        accountId:
-          type: integer
-          format: int64
-        symbol:
-          type: string
-          pattern: ^[A-Za-z0-9.\-]{1,15}$
-          description: Any US-listed ticker. It does not need to be seeded.
-        quantity:
-          type: integer
-          minimum: 1
-        unitPrice:
-          type: number
-          format: double
-          minimum: 0.0001
-          description: Trade unit price in USD. Defaults to the latest stored close when omitted.
     PageOfTransactions:
       allOf:
       - $ref: '#/components/schemas/PageMeta'
