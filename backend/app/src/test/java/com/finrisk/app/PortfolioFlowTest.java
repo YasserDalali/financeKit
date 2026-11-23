@@ -67,6 +67,22 @@ class PortfolioFlowTest {
     }
 
     @Test
+    void aSampleAccountGetsARandomizedPortfolioWithTradeHistory() throws Exception {
+        String token = register("sample-" + UUID.randomUUID() + "@example.com");
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 2; i++) {
+            long id = json.readTree(call(token, post("/api/v1/accounts/sample"), null).andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.accountName").value("Sample portfolio")).andReturn().getResponse().getContentAsString()).get("id").asLong();
+            JsonNode portfolio = json.readTree(call(token, get("/api/v1/accounts/" + id + "/portfolio"), null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+            org.assertj.core.api.Assertions.assertThat(portfolio.get("holdings").size()).isBetween(6, 10);
+            org.assertj.core.api.Assertions.assertThat(portfolio.get("totalHoldingsValue").asDouble()).isGreaterThan(10000);
+            portfolio.get("holdings").forEach(h -> seen.add(h.get("symbol").asText()));
+            call(token, get("/api/v1/accounts/" + id + "/transactions"), null).andExpect(jsonPath("$.totalElements").value(portfolio.get("holdings").size()));
+        }
+        org.assertj.core.api.Assertions.assertThat(seen.size()).as("two samples draw different portfolios").isGreaterThan(10);
+    }
+
+    @Test
     void requestsWithoutATokenAre401AndHealthIsPublic() throws Exception {
         mvc.perform(get("/api/v1/accounts")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
         mvc.perform(get("/api/v1/health")).andExpect(status().isOk()).andExpect(jsonPath("$.database").value("UP"));

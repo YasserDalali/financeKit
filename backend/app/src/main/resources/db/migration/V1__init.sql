@@ -15,7 +15,7 @@ CREATE TABLE accounts (
   account_name  VARCHAR(100) NOT NULL,
   cash_balance  NUMERIC(19,4) NOT NULL DEFAULT 0 CHECK (cash_balance >= 0),
   currency      VARCHAR(3) NOT NULL DEFAULT 'USD',
-  source        VARCHAR(10) NOT NULL DEFAULT 'MANUAL', -- MANUAL, or BROKER for accounts synced through a brokerage connector
+  source        VARCHAR(10) NOT NULL DEFAULT 'MANUAL', -- MANUAL, BROKER (synced through a brokerage connector) or SAMPLE (randomized test portfolio)
   external_id   VARCHAR(100),                          -- the broker's account id for synced accounts
   created_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
