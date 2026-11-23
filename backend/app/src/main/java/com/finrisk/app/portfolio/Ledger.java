@@ -74,9 +74,4 @@ public class Ledger {
         return prices.daily(symbol, LocalDate.now().minusDays(10), null).filter(s -> !s.value().isEmpty())
                 .map(s -> s.value().get(s.value().size() - 1).value());
     }
-
-    public int quantityHeld(long accountId, String symbol) {
-        return db.sql("SELECT COALESCE(SUM(CASE WHEN transaction_type = 'BUY' THEN quantity ELSE -quantity END), 0) FROM transactions WHERE account_id = ? AND symbol = ?")
-                .params(accountId, symbol).query(Integer.class).single();
-    }
 }

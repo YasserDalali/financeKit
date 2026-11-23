@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -24,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PortfolioFlowTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired JdbcClient db;
 
     String register(String email) throws Exception {
         String body = mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
@@ -38,36 +40,30 @@ class PortfolioFlowTest {
         return mvc.perform(req);
     }
 
-    long id(ResultActions r) throws Exception {
-        JsonNode n = json.readTree(r.andReturn().getResponse().getContentAsString());
-        return n.get("id").asLong();
-    }
-
     @Test
-    void anInvestorTradesAndOnlySeesTheirOwnAccounts() throws Exception {
+    void holdingsComeFromTradeHistoryAndEachInvestorSeesOnlyTheirOwnAccounts() throws Exception {
         String alice = register("alice-" + UUID.randomUUID() + "@example.com");
         String bob = register("bob-" + UUID.randomUUID() + "@example.com");
 
-        long account = id(call(alice, post("/api/v1/accounts"), "{\"accountName\":\"Main\",\"initialDeposit\":1000}").andExpect(status().isCreated()));
+        JsonNode created = json.readTree(call(alice, post("/api/v1/accounts"), "{\"accountName\":\"Main\",\"initialDeposit\":1000}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        long account = created.get("id").asLong();
+        // trades arrive from a brokerage sync (not built yet): insert them the way the sync will
+        db.sql("INSERT INTO transactions(account_id, symbol, transaction_type, quantity, unit_price, total_amount, external_id) VALUES (?,?,?,?,?,?,?)")
+                .params(account, "AAA", "BUY", 50, 10, 500, "t1").update();
+        db.sql("INSERT INTO transactions(account_id, symbol, transaction_type, quantity, unit_price, total_amount, external_id) VALUES (?,?,?,?,?,?,?)")
+                .params(account, "AAA", "SELL", 20, 12, 240, "t2").update();
 
-        call(alice, post("/api/v1/transactions/buy"), "{\"accountId\":" + account + ",\"symbol\":\"AAA\",\"quantity\":50,\"unitPrice\":10}")
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.totalAmount").value(500.0));
-        call(alice, post("/api/v1/transactions/buy"), "{\"accountId\":" + account + ",\"symbol\":\"AAA\",\"quantity\":100,\"unitPrice\":10}")
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"));
-        call(alice, post("/api/v1/transactions/sell"), "{\"accountId\":" + account + ",\"symbol\":\"AAA\",\"quantity\":60,\"unitPrice\":10}")
-                .andExpect(status().isConflict());
-        call(alice, post("/api/v1/transactions/sell"), "{\"accountId\":" + account + ",\"symbol\":\"AAA\",\"quantity\":20,\"unitPrice\":12}")
-                .andExpect(status().isCreated());
-
-        call(alice, get("/api/v1/accounts/" + account), null).andExpect(jsonPath("$.cashBalance").value(740.0));
         call(alice, get("/api/v1/accounts/" + account + "/transactions?type=BUY"), null).andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].symbol").value("AAA"));
+        call(alice, get("/api/v1/accounts/" + account + "/portfolio"), null).andExpect(jsonPath("$.holdings[0].symbol").value("AAA"))
+                .andExpect(jsonPath("$.holdings[0].quantity").value(30));
         call(alice, get("/api/v1/securities/search?q=aa"), null).andExpect(status().isOk()).andExpect(jsonPath("$.query").value("aa"));
-        call(alice, post("/api/v1/accounts/" + account + "/withdraw"), "{\"amount\":10000}").andExpect(status().isConflict());
 
         call(bob, get("/api/v1/accounts/" + account), null).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
         call(bob, get("/api/v1/accounts"), null).andExpect(jsonPath("$.totalElements").value(0));
         call(bob, get("/api/v1/data/status"), null).andExpect(status().isForbidden());
+        call(alice, post("/api/v1/transactions/buy"), "{}").andExpect(status().isNotFound()); // no manual trading
     }
 
     @Test

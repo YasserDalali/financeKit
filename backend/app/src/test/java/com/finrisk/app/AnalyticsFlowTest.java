@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AnalyticsFlowTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired org.springframework.jdbc.core.simple.JdbcClient db;
 
     JsonNode call(String token, MockHttpServletRequestBuilder req, String body, int expected) throws Exception {
         req.header("Authorization", token);
@@ -40,8 +41,9 @@ class AnalyticsFlowTest {
         String token = "Bearer " + json.readTree(mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"password\":\"correct-horse-battery\",\"displayName\":\"R\"}")).andReturn().getResponse().getContentAsString()).get("token").asText();
         long acc = call(token, post("/api/v1/accounts"), "{\"accountName\":\"Risk\",\"initialDeposit\":100000}", 201).get("id").asLong();
-        for (String s : List.of("AAA", "BBB", "ETFA", "ETFB"))
-            call(token, post("/api/v1/transactions/buy"), "{\"accountId\":" + acc + ",\"symbol\":\"" + s + "\",\"quantity\":100,\"unitPrice\":100}", 201);
+        for (String s : List.of("AAA", "BBB", "ETFA", "ETFB")) // trades arrive from a brokerage sync (not built yet)
+            db.sql("INSERT INTO transactions(account_id, symbol, transaction_type, quantity, unit_price, total_amount, external_id) VALUES (?,?,?,?,?,?,?)")
+                    .params(acc, s, "BUY", 100, 100, 10000, "seed-" + s).update();
 
         assertThat(call(token, get("/api/v1/accounts/" + acc + "/risk"), null, 200).get("score").asDouble()).isBetween(1.0, 100.0);
         assertThat(call(token, get("/api/v1/accounts/" + acc + "/beta"), null, 200).get("portfolioBeta").asDouble()).isBetween(0.2, 1.2);
