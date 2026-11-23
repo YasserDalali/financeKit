@@ -12,6 +12,9 @@ public interface ReferenceData {
 
     Optional<Sourced<FundHoldings>> holdings(String fund);
 
+    /** Logo image URL, or an empty string when the source has none (kept for a year so it is not asked again). */
+    default Optional<Sourced<String>> logo(String symbol) { return Optional.empty(); }
+
     /** sector uses the spec's Sector enum names; type is STOCK or FUND; domicile is ISO3 or null. */
     record Profile(String symbol, String name, String sector, String type, String industry, String domicile) {}
 

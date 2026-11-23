@@ -47,6 +47,17 @@ class WaterfallTest {
     }
 
     @Test
+    void anEmptyAnswerIsStoredSoAFundWithoutALogoIsNotAskedAgainForAYear() {
+        int[] calls = {0};
+        Waterfall.Layer<String> noLogo = new Waterfall.Layer<>("finnhub", true, () -> { calls[0]++; return Optional.of(""); });
+        Policy year = Policy.of(Duration.ofDays(365), Duration.ofDays(3650));
+        TypeReference<String> text = new TypeReference<>() {};
+        assertThat(waterfall.get("logo", "SPY", year, text, List.of(noLogo))).get().satisfies(s -> assertThat(s.value()).isEmpty());
+        assertThat(waterfall.get("logo", "SPY", year, text, List.of(noLogo))).isPresent();
+        assertThat(calls[0]).isEqualTo(1);
+    }
+
+    @Test
     void liveOnlyDataIsNeverStored() {
         assertThat(waterfall.get("fred", "k", Policy.LIVE_ONLY, type, List.of(answers("fred", 3)))).isPresent();
         assertThat(store.rows).isEmpty();

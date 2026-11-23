@@ -55,6 +55,7 @@ public class Seeder implements ApplicationRunner {
             String s = e.getKey();
             track(report, sources, "prices", () -> prices.daily(s, LocalDate.now().minusYears(5), null));
             track(report, sources, "profile", () -> reference.profile(s));
+            track(report, sources, "logo", () -> reference.logo(s));
             if (e.getValue()) {
                 track(report, sources, "fund_holdings", () -> reference.holdings(s));
             } else {

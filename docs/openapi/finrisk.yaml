@@ -4129,6 +4129,13 @@ components:
           type: [string, 'null']
           description: ISO 3166 alpha-3 country of the company's business address (SEC submissions). Null for funds and 
             when unknown.
+        logoUrl:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: 'Company logo (PNG) from Finnhub, stored for a year. Null for funds and companies without one: show
+            a letter badge.'
         freshness:
           $ref: '#/components/schemas/Freshness'
     PeerDto:
