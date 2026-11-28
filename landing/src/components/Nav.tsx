@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { APP_URL } from '../config';
 import LogoMark from './Logo';
 
 type Mode = 'top' | 'hidden' | 'solid';
@@ -42,14 +43,14 @@ export default function Nav() {
         <span>FinRisk</span>
       </a>
       <a
-        href="#access"
+        href={APP_URL}
         className={
           solid
             ? 'rounded-full bg-ink px-4 py-[9px] text-sm text-white transition-colors duration-[400ms] ease-expo hover:bg-blue-600'
             : 'relative text-sm after:absolute after:inset-x-0 after:-bottom-[3px] after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-expo hover:after:origin-left hover:after:scale-x-100'
         }
       >
-        Request access
+        Try Demo
       </a>
     </header>
   );

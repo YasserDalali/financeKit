@@ -22,8 +22,8 @@ export default function Hero({ started }: { started: boolean }) {
       />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-8 px-gutter pb-[clamp(28px,5vw,64px)] max-lg:flex-col max-lg:items-start">
         <h1 data-split className="font-serif text-[clamp(3.5rem,11vw,11.5rem)] leading-[.88] font-normal tracking-[-0.03em] italic">
-          <span className="line"><span className="grain-text">Know</span></span>
-          <span className="line"><span className="grain-text">what you own.</span></span>
+          <span className="line line-y"><span className="grain-text">Know</span></span>
+          <span className="line line-y"><span className="grain-text">what you own.</span></span>
         </h1>
         <p data-reveal style={{ '--d': '.45s' } as CSSProperties} className="m-0 max-w-[30ch] text-[clamp(1rem,1.15vw,1.1875rem)] leading-normal text-white/88">
           Understand what you risk. Portfolio risk, intrinsic value and macro exposure — in one calm terminal.

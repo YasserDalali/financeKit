@@ -1,3 +1,4 @@
+import { APP_URL } from '../config';
 import { stagger, title, titleSize } from '../hooks';
 
 /** Hairline section divider; draws in from the left when it enters the viewport. */
@@ -20,13 +21,13 @@ export function Exposure() {
 }
 
 const caps = [
-  { icon: 'icon-1', name: 'Portfolio risk', text: 'Overlap, concentration and drawdown — your real exposure.' },
-  { icon: 'icon-2', name: 'Stress testing', text: 'Recessions, rate shocks and supply disruptions, before they happen.' },
-  { icon: 'icon-3', name: 'Intrinsic value', text: 'DCF, dividend models and multiples weigh price against worth.' },
-  { icon: 'icon-4', name: 'Fundamentals', text: 'Statements, cash flow and balance-sheet health, step by step.' },
+  { icon: 'icon-1', name: 'Portfolio risk', text: 'Risk score, beta, drawdown and Monte Carlo for every account.' },
+  { icon: 'icon-2', name: 'Stress testing', text: 'Move rates, oil or the market and watch your portfolio react live.' },
+  { icon: 'icon-3', name: 'Intrinsic value', text: 'DCF, dividend and Peter Lynch models set against today’s price.' },
+  { icon: 'icon-4', name: 'Fundamentals', text: 'Statements, ratios and insider trades straight from SEC filings.' },
 ];
 
-/** Black band, white line-art icons in a 2×2 grid; icons sit dimmed until hovered. */
+/** Black band, white line-art icons in a 2×2 grid; icons are bright and lift on hover. */
 export function Capabilities() {
   return (
     <section className="bg-night py-[clamp(72px,8vh,120px)] text-white lg:flex lg:min-h-svh lg:items-center">
@@ -37,10 +38,10 @@ export function Capabilities() {
             <li key={c.icon} data-reveal style={stagger(i)} className="group">
               <img
                 src={`/assets/${c.icon}.png`} alt="" width={512} height={512} loading="lazy"
-                className="mx-auto mb-4 aspect-square w-full max-w-[min(176px,16vh)] object-contain opacity-30 transition-[opacity,translate] duration-700 ease-expo group-hover:-translate-y-2 group-hover:opacity-100 touch:opacity-90"
+                className="mx-auto mb-4 aspect-square w-full max-w-[min(176px,16vh)] object-contain opacity-90 brightness-125 transition-[opacity,translate] duration-700 ease-expo group-hover:-translate-y-2 group-hover:opacity-100 group-hover:brightness-150 touch:opacity-90"
               />
               <h3 className="text-xl font-medium tracking-[-0.01em]">{c.name}</h3>
-              <p className="mx-auto mt-2 max-w-[34ch] text-base leading-normal text-white/55 transition-colors duration-[600ms] ease-expo group-hover:text-white/85 max-sm:text-sm">{c.text}</p>
+              <p className="mx-auto mt-2 max-w-[34ch] text-base leading-normal text-white/75 transition-colors duration-[600ms] ease-expo group-hover:text-white/85 max-sm:text-sm">{c.text}</p>
             </li>
           ))}
         </ul>
@@ -56,12 +57,11 @@ export function Cta() {
       <div className="blueprint" aria-hidden="true" />
       <div className="relative flex flex-wrap items-end justify-between gap-8 px-gutter">
         <h2 data-reveal className={`${title} max-w-[11ch] text-[clamp(2.75rem,7vw,7rem)]`}>Prepare for uncertainty.</h2>
-        {/* TODO: placeholder address — replace with the real inbox or a sign-up form */}
         <a
-          data-reveal href="mailto:hello@finrisk.app"
+          data-reveal href={APP_URL}
           className="group relative inline-flex items-center gap-6 overflow-hidden bg-white px-7 py-[22px] text-[1.0625rem] font-medium tracking-[-0.01em] text-blue-600 before:absolute before:inset-0 before:translate-y-[101%] before:bg-ink before:transition-transform before:duration-[600ms] before:ease-expo hover:before:translate-y-0"
         >
-          <span className="relative transition-colors duration-[600ms] ease-expo group-hover:text-white">Request early access</span>
+          <span className="relative transition-colors duration-[600ms] ease-expo group-hover:text-white">Try Demo</span>
           <span aria-hidden="true" className="relative transition-[color,translate] duration-[600ms] ease-expo group-hover:translate-x-1.5 group-hover:text-white">→</span>
         </a>
       </div>
