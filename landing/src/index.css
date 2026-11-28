@@ -56,6 +56,8 @@
 
 /* Line-mask reveal (hero title + wordmark): the parent gets .in from useReveal */
 .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+/* Hero title: the italic serif descender (the y in "you") needs room below the mask; the negative margin keeps the layout the same. */
+.line.line-y { padding-bottom: 0.2em; margin-bottom: -0.2em; }
 .line > span { display: block; transform: translateY(105%); transition: transform 1.3s var(--ease-expo); }
 .line:nth-child(2) > span { transition-delay: 0.12s; }
 [data-split].in .line > span { transform: none; }
