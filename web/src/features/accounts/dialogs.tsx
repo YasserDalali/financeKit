@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { errorMessage } from '@/lib/errors'
 
-const failed = (e: unknown) => toast.error((e as { message?: string })?.message ?? 'Request failed.')
+const failed = (e: unknown) => toast.error(errorMessage(e, 'Could not create the account.'))
 
 function Shell({ trigger, title, description, open, setOpen, children }: { trigger: ReactNode; title: string; description: string; open: boolean; setOpen: (o: boolean) => void; children: ReactNode }) {
   return (

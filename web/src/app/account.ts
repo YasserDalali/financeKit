@@ -14,7 +14,7 @@ export function setSelectedAccount(id: number) {
   listeners.forEach((l) => l())
 }
 
-export function useSelectedAccount() {
+function useSelectedAccount() {
   return useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), read)
 }
 

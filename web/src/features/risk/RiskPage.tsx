@@ -31,7 +31,6 @@ type Section = (typeof SECTIONS)[number][0]
 const LEVELS = ['LOW', 'MEDIUM', 'HIGH', 'VERY_HIGH'] as const
 const HORIZONS = [{ value: '21', label: '1M' }, { value: '126', label: '6M' }, { value: '252', label: '1Y' }, { value: '756', label: '3Y' }, { value: '1260', label: '5Y' }] as const
 const FACTOR_LABEL: Record<string, string> = { MKT_RF: 'Market', SMB: 'Size (small)', HML: 'Value' }
-const label = (s: string) => s.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="col-span-full border-b pt-2 pb-1 text-sm font-medium tracking-wide text-muted-foreground uppercase">{children}</h2>
@@ -68,7 +67,7 @@ export default function RiskPage() {
   const geo = $api.useQuery('get', '/api/v1/accounts/{accountId}/geography', p, { enabled: on('geography') })
   const mc = $api.useQuery('get', '/api/v1/accounts/{accountId}/monte-carlo', { params: { path: { accountId }, query: { horizonDays: Number(horizon), paths: 5000 } } }, { enabled: on('montecarlo'), placeholderData: (prev) => prev })
 
-  const byLevel = LEVELS.map((l) => ({ level: label(l), weight: (risk.data?.breakdown ?? []).filter((b) => b.riskLevel === l).reduce((t, b) => t + b.weight, 0) }))
+  const byLevel = LEVELS.map((l) => ({ level: fmt.label(l), weight: (risk.data?.breakdown ?? []).filter((b) => b.riskLevel === l).reduce((t, b) => t + b.weight, 0) }))
   const factorNames = factor.data?.factors.map((f) => f.factor) ?? []
 
   return (
@@ -89,13 +88,13 @@ export default function RiskPage() {
 
         {on('score') && <>
           <SectionTitle>Score</SectionTitle>
-          <ChartCard info="riskScore" title="Risk score" description={risk.data ? `${label(risk.data.level)} risk · ${risk.data.strategy.toLowerCase()} model` : undefined} loading={risk.isPending} error={risk.isError}>
+          <ChartCard info="riskScore" title="Risk score" description={risk.data ? `${fmt.label(risk.data.level)} risk · ${risk.data.strategy.toLowerCase()} model` : undefined} loading={risk.isPending} error={risk.isError}>
             <Gauge good="low" value={risk.data?.score ?? null} label="Risk score" caption="out of 100" />
           </ChartCard>
           <ChartCard title="Weight by risk level" loading={risk.isPending} error={risk.isError}>
             {/* One series per level so each bar takes its level's colour: green (low) → gray → red (very high). */}
             <StackedBars data={byLevel.map((r, i) => ({ level: r.level, [LEVELS[i]]: r.weight }))} x="level" yFormat={(v) => fmt.pct(v, 0)}
-              series={LEVELS.map((l, i) => ({ key: l, label: label(l), color: ['#0E8A5F', '#A3A9B5', '#E8908E', '#C8322F'][i] }))} />
+              series={LEVELS.map((l, i) => ({ key: l, label: fmt.label(l), color: ['#0E8A5F', '#A3A9B5', '#E8908E', '#C8322F'][i] }))} />
           </ChartCard>
           <ChartCard info="riskContributors" title="Risk contributors" description="Share of money vs share of volatility" className="lg:col-span-2" loading={rc.isPending} error={rc.isError}>
             <StackedBars stacked={false} x="symbol" yFormat={(v) => fmt.pct(v, 0)} height={220}
@@ -103,7 +102,7 @@ export default function RiskPage() {
               series={[{ key: 'money', label: 'Share of money', color: 'var(--chart-3)' }, { key: 'risk', label: 'Share of risk' }]} />
           </ChartCard>
           <ChartCard info="volatility" title="Volatility by holding" description="Annualised, last 90 days" loading={risk.isPending} error={risk.isError}>
-            <BarList data={(risk.data?.breakdown ?? []).map((b) => ({ label: b.symbol, value: b.volatility, hint: label(b.riskLevel) }))} format={(v) => fmt.pct(v)} />
+            <BarList data={(risk.data?.breakdown ?? []).map((b) => ({ label: b.symbol, value: b.volatility, hint: fmt.label(b.riskLevel) }))} format={(v) => fmt.pct(v)} />
           </ChartCard>
         </>}
 
@@ -152,7 +151,7 @@ export default function RiskPage() {
         {on('sector') && <>
           <SectionTitle>Sector</SectionTitle>
           <ChartCard info="sector" title="Sector exposure" className="lg:col-span-2" loading={sectors.isPending} error={sectors.isError}>
-            <BarList data={(sectors.data?.sectors ?? []).map((s) => ({ label: label(s.sector), value: s.weight, hint: s.symbols.join(', ') }))} format={(v) => fmt.pct(v)} />
+            <BarList data={(sectors.data?.sectors ?? []).map((s) => ({ label: fmt.label(s.sector), value: s.weight, hint: s.symbols.join(', ') }))} format={(v) => fmt.pct(v)} />
           </ChartCard>
           <ChartCard info="diversification" title="Diversification" loading={div.isPending} error={div.isError}>
             <Gauge good="high" value={div.data?.score ?? null} label="Diversification" caption="out of 100" />

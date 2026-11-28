@@ -1,11 +1,9 @@
 import type { Schema } from '@/api/types'
 import { EChart, type EChartsOption } from '@/components/charts/EChart'
 import { T } from '@/components/charts/theme'
-import { sourceName } from '@/components/FreshnessBadge'
+import { resourceName, sourceName } from '@/lib/sources'
 
 type Resource = Schema<'ResourceStatus'>
-
-export const resourceName = (r: string) => r.replaceAll('_', ' ').replace(/^us /, 'US ').replace(/^\w/, (c) => c.toUpperCase())
 
 /** Which app pages read each resource. Static: it mirrors the routes, not the API. */
 const PAGES: Record<string, string[]> = {

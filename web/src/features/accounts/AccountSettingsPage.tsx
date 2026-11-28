@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { $api, queryClient } from '@/api/query'
 import { ChartCard } from '@/components/charts/ChartCard'
 import { fmt } from '@/components/charts/format'
 import { CompanyLogo } from '@/components/CompanyLogo'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { BAND_LABEL } from '@/features/risk-profile/labels'
+import { errorMessage } from '@/lib/errors'
 import { AddHoldingDialog, CsvImport, RemoveHoldingButton } from './editing'
 import { useAccountId } from './useAccountId'
 
@@ -20,18 +21,17 @@ export default function AccountSettingsPage() {
   const portfolio = $api.useQuery('get', '/api/v1/accounts/{accountId}/portfolio', { params: { path: { accountId } } })
   const profile = $api.useQuery('get', '/api/v1/accounts/{accountId}/risk-profile', { params: { path: { accountId } } }, { retry: false })
 
-  const [name, setName] = useState('')
-  useEffect(() => { if (account.data) setName(account.data.accountName) }, [account.data])
+  const [draft, setName] = useState<string | null>(null) // null = not edited: show the saved name
+  const name = draft ?? account.data?.accountName ?? ''
   const rename = $api.useMutation('patch', '/api/v1/accounts/{id}', {
-    onSuccess: () => { queryClient.invalidateQueries(); toast.success('Name saved') },
-    onError: (e) => toast.error(e?.message ?? 'Could not rename the account.'),
+    onSuccess: () => { queryClient.invalidateQueries(); setName(null); toast.success('Name saved') },
+    onError: (e) => toast.error(errorMessage(e, 'Could not rename the account.')),
   })
   const trimmed = name.trim()
 
-  const [confirm, setConfirm] = useState(false)
   const remove = $api.useMutation('delete', '/api/v1/accounts/{id}', {
     onSuccess: () => { queryClient.invalidateQueries(); toast.success('Account deleted'); navigate('/accounts') },
-    onError: (e) => toast.error(e?.message ?? 'Could not delete the account.'),
+    onError: (e) => toast.error(errorMessage(e, 'Could not delete the account.')),
   })
 
   const holdings = [...(portfolio.data?.holdings ?? [])].sort((a, b) => b.currentValue - a.currentValue)
@@ -70,16 +70,10 @@ export default function AccountSettingsPage() {
 
       <ChartCard className="lg:col-span-4" title="Delete account">
         <p className="text-sm text-muted-foreground">Removes the account, its trades and its risk profile. Market data is kept.</p>
-        <Dialog open={confirm} onOpenChange={setConfirm}>
-          <DialogTrigger asChild><Button variant="destructive" size="sm" className="mt-3 self-start">Delete account</Button></DialogTrigger>
-          <DialogContent className="sm:max-w-sm">
-            <DialogHeader><DialogTitle>Delete {account.data?.accountName}?</DialogTitle><DialogDescription>Its {holdings.length} holdings, trade history and risk profile are deleted. This cannot be undone.</DialogDescription></DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setConfirm(false)}>Keep it</Button>
-              <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate({ params: { path: { id: accountId } } })}>Delete account</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <ConfirmDialog title={`Delete ${account.data?.accountName ?? 'this account'}?`} confirm="Delete account" busy={remove.isPending}
+          description={`Its ${holdings.length} holdings, trade history and risk profile are deleted. This cannot be undone.`}
+          trigger={<Button variant="destructive" size="sm" className="mt-3 self-start">Delete account</Button>}
+          onConfirm={() => remove.mutate({ params: { path: { id: accountId } } })} />
       </ChartCard>
     </div>
   )

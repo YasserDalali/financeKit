@@ -5,7 +5,9 @@ import { $api, queryClient } from '@/api/query'
 import type { Schema } from '@/api/types'
 import { CompanyLogo } from '@/components/CompanyLogo'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { errorMessage } from '@/lib/errors'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useDebounced } from '@/lib/debounce'
@@ -13,7 +15,6 @@ import { useDebounced } from '@/lib/debounce'
 /** Holdings feed nearly every page, so after any edit refetch everything. */
 const refresh = () => queryClient.invalidateQueries()
 const today = () => new Date().toISOString().slice(0, 10)
-const message = (e: unknown, fallback: string) => (e as { message?: string } | null)?.message ?? fallback
 
 /** Type a ticker or company name, pick a result. */
 function SymbolPicker({ value, onChange }: { value: string; onChange: (s: string) => void }) {
@@ -55,7 +56,7 @@ export function AddHoldingForm({ accountId, onAdded, onCancel }: { accountId: nu
   const reset = () => { setSymbol(''); setQuantity(''); setDate(today()); setPrice(''); setRound((r) => r + 1) }
   const m = $api.useMutation('post', '/api/v1/accounts/{accountId}/holdings', {
     onSuccess: (t) => { refresh(); toast.success(`Added ${t.quantity} ${t.symbol}`, { description: `Bought at ${t.unitPrice.toFixed(2)} USD on ${t.transactionDate.slice(0, 10)}.` }); reset(); onAdded?.() },
-    onError: (e) => toast.error(e?.code === 'DATA_UNAVAILABLE' ? 'No stored price for that day. Enter the price you paid.' : e?.code === 'NOT_FOUND' ? 'We could not find that symbol.' : message(e, 'Could not add the holding.')),
+    onError: (e) => toast.error(e?.code === 'DATA_UNAVAILABLE' ? 'No stored price for that day. Enter the price you paid.' : e?.code === 'NOT_FOUND' ? 'We could not find that symbol.' : errorMessage(e, 'Could not add the holding.')),
   })
   const qty = Number(quantity)
   const valid = symbol !== '' && Number.isInteger(qty) && qty >= 1 && date <= today() && (price === '' || Number(price) > 0)
@@ -99,29 +100,22 @@ export function AddHoldingDialog({ accountId, trigger }: { accountId: number; tr
 
 /** Removes a whole position after a confirmation that says what is lost. */
 export function RemoveHoldingButton({ accountId, symbol }: { accountId: number; symbol: string }) {
-  const [open, setOpen] = useState(false)
-  const m = $api.useMutation('delete', '/api/v1/accounts/{accountId}/holdings/{symbol}', {
-    onSuccess: () => { refresh(); toast.success(`${symbol} removed`); setOpen(false) },
-    onError: (e) => toast.error(message(e, `Could not remove ${symbol}.`)),
-  })
+  const m = $api.useMutation('delete', '/api/v1/accounts/{accountId}/holdings/{symbol}')
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button size="icon" variant="ghost" className="size-8 text-muted-foreground hover:text-negative" aria-label={`Remove ${symbol}`}><Trash2 /></Button></DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader><DialogTitle>Remove {symbol}?</DialogTitle><DialogDescription>This deletes the position and its purchase history from this account. It cannot be undone.</DialogDescription></DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Keep it</Button>
-          <Button variant="destructive" disabled={m.isPending} onClick={() => m.mutate({ params: { path: { accountId, symbol } } })}>Remove {symbol}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog title={`Remove ${symbol}?`} description="This deletes the position and its purchase history from this account. It cannot be undone."
+      confirm={`Remove ${symbol}`} busy={m.isPending}
+      trigger={<Button size="icon" variant="ghost" className="size-8 text-muted-foreground hover:text-negative" aria-label={`Remove ${symbol}`}><Trash2 /></Button>}
+      onConfirm={(close) => m.mutate({ params: { path: { accountId, symbol } } }, {
+        onSuccess: () => { refresh(); toast.success(`${symbol} removed`); close() },
+        onError: (e) => toast.error(errorMessage(e, `Could not remove ${symbol}.`)),
+      })} />
   )
 }
 
-export const CSV_HEADER = 'date,symbol,side,quantity,price'
+const CSV_HEADER = 'date,symbol,side,quantity,price'
 const TEMPLATE = `${CSV_HEADER}\n2025-01-15,AAPL,BUY,10,185.20\n2025-03-03,SPY,BUY,5,512.40\n2025-06-10,AAPL,SELL,2,201.10\n`
 
-export function CsvTemplateLink() {
+function CsvTemplateLink() {
   return (
     <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`} download="finrisk-import-template.csv" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
       <Download className="size-3.5" /> Template
@@ -139,7 +133,7 @@ export function CsvImport({ accountId }: { accountId: number }) {
   const check = $api.useMutation('post', '/api/v1/accounts/{accountId}/import')
   const save = $api.useMutation('post', '/api/v1/accounts/{accountId}/import', {
     onSuccess: (r) => { refresh(); toast.success(`Imported ${rows(r.imported)}`); setFile(null); check.reset() },
-    onError: (e) => toast.error(message(e, 'Import failed.')),
+    onError: (e) => toast.error(errorMessage(e, 'Import failed.')),
   })
   const send = (f: File, dryRun: boolean) => (dryRun ? check : save).mutate({ params: { path: { accountId }, query: { dryRun } }, body: form(f) as never })
   const report = check.data
@@ -155,7 +149,7 @@ export function CsvImport({ accountId }: { accountId: number }) {
       {file && (
         <div className="rounded-md border p-3 text-sm">
           <p className="font-medium">{file.name}</p>
-          {check.isPending ? <p className="text-muted-foreground">Checking…</p> : check.isError ? <p className="text-negative">{message(check.error, 'Could not read the file.')}</p> : report && (
+          {check.isPending ? <p className="text-muted-foreground">Checking…</p> : check.isError ? <p className="text-negative">{errorMessage(check.error, 'Could not read the file.')}</p> : report && (
             <>
               <p className="text-muted-foreground">{rows(report.imported)} ready{report.errors.length ? `, ${report.errors.length} with problems (they will be skipped)` : ''}.</p>
               {report.errors.length > 0 && (

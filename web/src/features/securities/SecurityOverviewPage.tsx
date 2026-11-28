@@ -32,7 +32,7 @@ export default function SecurityOverviewPage() {
           { label: 'Last close', value: fmt.usd(pts.at(-1)?.close) },
           { label: `${range} change`, value: fmt.signedPct(change), className: signClass(change) },
           { label: 'Type', value: profile.data?.type === 'FUND' ? 'Fund' : 'Stock' },
-          { label: 'Sector', value: <span className="text-base">{(s => s && s.charAt(0).toUpperCase() + s.slice(1))(profile.data?.sector.replaceAll('_', ' ').toLowerCase())}</span> },
+          { label: 'Sector', value: <span className="text-base">{fmt.label(profile.data?.sector)}</span> },
         ]} />
         <p className="mt-3 text-sm text-muted-foreground">{profile.data?.industry}</p>
         {fund.data && (<>

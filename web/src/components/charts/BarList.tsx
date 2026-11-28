@@ -2,7 +2,7 @@ import { EChart, type EChartsOption } from './EChart'
 import { fmt } from './format'
 import { T } from './theme'
 
-export type BarItem = { label: string; value: number | null | undefined; hint?: string }
+type BarItem = { label: string; value: number | null | undefined; hint?: string }
 
 type Props = {
   data: BarItem[]

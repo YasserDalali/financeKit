@@ -13,7 +13,7 @@ type Props = {
 }
 
 /** Cached profile logo for a symbol, if some page already loaded it. enabled:false means this never causes a request. */
-export function useCachedLogo(symbol: string) {
+function useCachedLogo(symbol: string) {
   const q = $api.useQuery('get', '/api/v1/market/{symbol}/profile', { params: { path: { symbol: symbol.toUpperCase() } } }, { enabled: false })
   return { url: q.data?.logoUrl ?? null, name: q.data?.name ?? null }
 }

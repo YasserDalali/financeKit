@@ -8,7 +8,7 @@ export const T = {
 }
 
 /** Lead series blue, then neutral grays, then green and red. Colour carries meaning; blue is the accent, not the default. */
-export const palette = [T.blue600, T.gray600, T.positive, '#A3A9B5', T.negative, T.slate]
+const palette = [T.blue600, T.gray600, T.positive, '#A3A9B5', T.negative, T.slate]
 export const color = (i: number) => palette[i % palette.length]
 
 // Pages pass colours as CSS variables (e.g. 'var(--negative)'); map them to the same hex values.
