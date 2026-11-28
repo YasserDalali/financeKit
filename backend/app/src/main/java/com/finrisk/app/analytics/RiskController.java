@@ -33,8 +33,10 @@ public class RiskController implements PortfolioApi, RiskApi {
     private final PriceData prices;
     private final MacroData macro;
     private final JdbcClient db;
+    private final com.finrisk.app.lens.Logos logos;
 
-    public RiskController(Ledger ledger, Analytics analytics, PriceData prices, MacroData macro, JdbcClient db) {
+    public RiskController(Ledger ledger, Analytics analytics, PriceData prices, MacroData macro, JdbcClient db, com.finrisk.app.lens.Logos logos) {
+        this.logos = logos;
         this.ledger = ledger;
         this.analytics = analytics;
         this.prices = prices;
@@ -54,9 +56,11 @@ public class RiskController implements PortfolioApi, RiskApi {
     @Override
     public ResponseEntity<PortfolioResponse> getPortfolio(Long accountId) {
         Ledger.Account a = ledger.owned(accountId);
-        List<Holding> holdings = ledger.positions(accountId).stream().map(p -> new Holding().symbol(p.symbol()).name(p.name())
+        List<Ledger.Position> positions = ledger.positions(accountId);
+        var logoUrls = logos.stored(positions.stream().map(Ledger.Position::symbol).toList());
+        List<Holding> holdings = positions.stream().map(p -> new Holding().symbol(p.symbol()).name(p.name())
                 .assetType(AssetType.fromValue(p.assetType())).quantity(p.quantity()).currentPrice(p.currentPrice()).currentValue(p.marketValue())
-                .currency(Currency.USD)).toList();
+                .currency(Currency.USD).logoUrl(logoUrls.get(p.symbol()))).toList();
         double value = holdings.stream().mapToDouble(Holding::getCurrentValue).sum(), cash = a.cashBalance().doubleValue();
         return ResponseEntity.ok(new PortfolioResponse().accountId(accountId).currency(Currency.USD).cashBalance(cash).holdings(holdings)
                 .totalHoldingsValue(value).totalAccountValue(value + cash).dataNotices(List.of()));

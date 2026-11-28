@@ -62,7 +62,7 @@ class PortfolioFlowTest {
 
         call(bob, get("/api/v1/accounts/" + account), null).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
         call(bob, get("/api/v1/accounts"), null).andExpect(jsonPath("$.totalElements").value(0));
-        call(bob, get("/api/v1/data/status"), null).andExpect(status().isForbidden());
+        call(bob, get("/api/v1/data/status"), null).andExpect(status().isOk()); // open to every signed-in user
         call(alice, post("/api/v1/transactions/buy"), "{}").andExpect(status().isNotFound()); // no manual trading
     }
 

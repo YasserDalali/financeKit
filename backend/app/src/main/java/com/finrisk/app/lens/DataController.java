@@ -9,7 +9,6 @@ import com.finrisk.marketdata.store.MarketDataService;
 import com.finrisk.marketdata.store.MarketStore;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
@@ -18,7 +17,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
-/** Admin view of the market-data store and source usage. */
+/** View of the market-data store and source usage. */
 @RestController
 public class DataController implements DataApi {
     /** Layer order per stored resource, as built in MarketDataService. */
@@ -38,7 +37,6 @@ public class DataController implements DataApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<DataStatusResponse> getDataStatus() {
         List<ResourceStatus> resources = LAYERS.keySet().stream().sorted().map(r -> {
             OffsetDateTime staleBefore = Instant.now().minus(MarketDataService.freshFor(r)).atOffset(ZoneOffset.UTC);

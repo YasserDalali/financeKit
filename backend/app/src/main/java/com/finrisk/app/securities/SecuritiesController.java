@@ -41,8 +41,11 @@ public class SecuritiesController implements SecuritiesApi {
     private final Map<String, Boolean> seeded = SeedUniverse.load();
     private volatile List<Security> all = List.of();
 
-    public SecuritiesController(JdbcClient db, TransactionTemplate tx, @Value("${SEC_USER_AGENT:FinRisk personal project admin@example.com}") String secAgent) {
+    private final com.finrisk.app.lens.Logos logos;
+
+    public SecuritiesController(JdbcClient db, TransactionTemplate tx, com.finrisk.app.lens.Logos logos, @Value("${SEC_USER_AGENT:FinRisk personal project admin@example.com}") String secAgent) {
         this.db = db;
+        this.logos = logos;
         this.tx = tx;
         this.secAgent = secAgent;
     }
@@ -57,6 +60,8 @@ public class SecuritiesController implements SecuritiesApi {
                         .thenComparingInt(h -> h.s().symbol().length()).thenComparing(h -> h.s().symbol()))
                 .limit(limit).map(h -> new SecuritySearchResult().symbol(h.s().symbol()).name(h.s().name()).type(SecurityType.fromValue(h.s().type()))
                         .exchange(h.s().exchange()).seeded(seeded.containsKey(h.s().symbol()))).toList();
+        var logoUrls = logos.stored(results.stream().map(SecuritySearchResult::getSymbol).toList());
+        results.forEach(r -> r.setLogoUrl(logoUrls.get(r.getSymbol())));
         return ResponseEntity.ok(new SecuritySearchResponse().query(query).results(results));
     }
 

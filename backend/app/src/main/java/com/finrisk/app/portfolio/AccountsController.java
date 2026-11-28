@@ -1,6 +1,10 @@
 package com.finrisk.app.portfolio;
 
 import com.finrisk.api.model.AccountCreateRequest;
+import com.finrisk.api.model.AccountUpdateRequest;
+import com.finrisk.api.model.HoldingCreateRequest;
+import com.finrisk.api.model.ImportResponse;
+import org.springframework.web.multipart.MultipartFile;
 import com.finrisk.api.model.AccountResponse;
 import com.finrisk.api.model.Currency;
 import com.finrisk.api.model.PageOfAccounts;
@@ -33,8 +37,10 @@ public class AccountsController implements AccountsApi, TransactionsApi {
     private final JdbcClient db;
     private final Ledger ledger;
     private final SamplePortfolio sample;
+    private final Holdings holdings;
 
-    public AccountsController(JdbcClient db, Ledger ledger, SamplePortfolio sample) {
+    public AccountsController(JdbcClient db, Ledger ledger, SamplePortfolio sample, Holdings holdings) {
+        this.holdings = holdings;
         this.db = db;
         this.ledger = ledger;
         this.sample = sample;
@@ -70,6 +76,46 @@ public class AccountsController implements AccountsApi, TransactionsApi {
     @Override
     public ResponseEntity<AccountResponse> getAccount(Long id) {
         return ResponseEntity.ok(dto(ledger.owned(id)));
+    }
+
+    @Override
+    public ResponseEntity<AccountResponse> renameAccount(Long id, AccountUpdateRequest req) {
+        ledger.owned(id);
+        String name = req.getAccountName().trim();
+        if (name.isEmpty()) throw ApiException.invalid("accountName must not be blank");
+        db.sql("UPDATE accounts SET account_name = ? WHERE id = ?").params(name, id).update();
+        return ResponseEntity.ok(dto(ledger.owned(id)));
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<Void> deleteAccount(Long id) {
+        ledger.owned(id);
+        db.sql("DELETE FROM transactions WHERE account_id = ?").param(id).update();
+        db.sql("DELETE FROM risk_profiles WHERE account_id = ?").param(id).update();
+        db.sql("DELETE FROM accounts WHERE id = ?").param(id).update();
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<TransactionResponse> addHolding(Long accountId, HoldingCreateRequest req) {
+        ledger.owned(accountId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(holdings.add(accountId, req));
+    }
+
+    @Override
+    public ResponseEntity<Void> removeHolding(Long accountId, String symbol) {
+        ledger.owned(accountId);
+        holdings.remove(accountId, symbol);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<ImportResponse> importTransactions(Long accountId, MultipartFile file, Boolean dryRun) {
+        ledger.owned(accountId);
+        return ResponseEntity.ok(holdings.importCsv(accountId, file, Boolean.TRUE.equals(dryRun)));
     }
 
     @Override

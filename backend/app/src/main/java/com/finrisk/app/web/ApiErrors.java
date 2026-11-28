@@ -36,7 +36,7 @@ public class ApiErrors {
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
-            HandlerMethodValidationException.class, ConstraintViolationException.class, IllegalArgumentException.class,
+            HandlerMethodValidationException.class, ConstraintViolationException.class, IllegalArgumentException.class, org.springframework.web.multipart.MaxUploadSizeExceededException.class,
             java.time.DateTimeException.class})
     ResponseEntity<Error> badRequest(Exception ex) {
         return body(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Invalid request", null);
