@@ -162,6 +162,7 @@ Low traffic makes always-on schedulers a waste. Refresh work runs only when some
 3. **Single flight.** Before refreshing a resource and key, the task takes a Postgres advisory lock on that pair. Two visitors (or two instances) never fetch the same thing twice.
 4. **Per-source budgets.** Each source has a token bucket for its rate limit and a daily or monthly counter in the database (Tiingo symbols per month, Alpha Vantage 25 per day). An empty budget makes the waterfall skip that layer, as if it were down.
 5. **Resumable.** Progress is written to `fetch_log` per key, so if Render puts the instance to sleep mid-job, the next visit continues where it stopped. Nothing depends on a job finishing in one run.
-6. **Bounded.** Background refreshes run on a small fixed pool (2 threads), so a burst of visits cannot starve request handling or the database operation quota.
+6. **Weekly work runs only when woken.** Slow data (profiles, peers, fund holdings, identifier maps) has a weekly refresh. The wake-up check compares `fetch_log.last_success` with 7 days and refreshes what is due. If nobody visits, nothing runs, and the next visit finds the data stale and refreshes it in the background.
+7. **Bounded.** Background refreshes run on a small fixed pool (2 threads), so a burst of visits cannot starve request handling or the database operation quota.
 
 The cost of this design: the first visitor after a long idle period may see stale-flagged data for a minute while the refresh runs. For a demo that is the right trade.
