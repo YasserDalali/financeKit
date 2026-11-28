@@ -18,7 +18,7 @@ services:
       - path: backend/.env   # API keys; optional, never committed
         required: false
     environment:
-      DATABASE_URL: ""       # local stack uses the compose Postgres, not Prisma
+      # DATABASE_URL in backend/.env (Prisma, where the seed lives) wins over the local Postgres below; remove it from .env to use the local one
       JDBC_URL: jdbc:postgresql://postgres:5432/finrisk
       DB_USER: finrisk
       DB_PASSWORD: finrisk

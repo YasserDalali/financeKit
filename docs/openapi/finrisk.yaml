@@ -225,6 +225,56 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
+    patch:
+      tags:
+      - Accounts
+      operationId: renameAccount
+      summary: Rename an account
+      description: Own accounts only.
+      parameters:
+      - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountUpdateRequest'
+      responses:
+        '200':
+          description: Renamed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      tags:
+      - Accounts
+      operationId: deleteAccount
+      summary: Delete an account with its transactions and risk profile
+      description: Own accounts only. Permanent.
+      parameters:
+      - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/accounts/{accountId}/transactions:
     get:
       tags:
@@ -1840,13 +1890,121 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/accounts/{accountId}/holdings:
+    post:
+      tags:
+      - Transactions
+      operationId: addHolding
+      summary: Add a holding by recording a BUY
+      description: Own accounts only. Records one BUY transaction. `unitPrice` defaults to the close of `date` (or of the last
+        trading day before it); `date` defaults to today and must not be in the future. Cash is not changed. 404 for a symbol
+        that is not a known US-listed stock or ETF; 503 DATA_UNAVAILABLE when no `unitPrice` is given and no price is stored
+        or fetchable for the date.
+      parameters:
+      - $ref: '#/components/parameters/AccountIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldingCreateRequest'
+      responses:
+        '201':
+          description: The recorded BUY
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/DataUnavailable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/accounts/{accountId}/holdings/{symbol}:
+    delete:
+      tags:
+      - Transactions
+      operationId: removeHolding
+      summary: Remove a position
+      description: Own accounts only. Deletes every transaction of the symbol in this account. 404 when the account has none.
+      parameters:
+      - $ref: '#/components/parameters/AccountIdPathParam'
+      - $ref: '#/components/parameters/SymbolPathParam'
+      responses:
+        '204':
+          description: Removed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/accounts/{accountId}/import:
+    post:
+      tags:
+      - Transactions
+      operationId: importTransactions
+      summary: Import transactions from a CSV file
+      description: 'Own accounts only. Multipart with one part `file` (CSV, at most 1 MB and 5000 rows). The header row
+        `date,symbol,side,quantity,price` is required; `date` is YYYY-MM-DD, `side` is BUY or SELL, `quantity` a positive
+        whole number, `price` a positive USD amount. Rows with errors are skipped and the good rows are kept; a SELL that
+        exceeds the position at that date is an error. Cash is not changed. With `dryRun=true` nothing is saved and the
+        response shows what would happen.'
+      parameters:
+      - $ref: '#/components/parameters/AccountIdPathParam'
+      - name: dryRun
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Result of the import (or of the dry run)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/data/status:
     get:
       tags:
       - Data
       operationId: getDataStatus
       summary: Market-data layer and budget status
-      description: Platform ADMIN only.
+      description: Any authenticated user. Shows counts, timestamps, source names and call budgets only; no keys, no user data.
       responses:
         '200':
           description: OK
@@ -2310,6 +2468,63 @@ components:
           minimum: 0
           default: 0
           description: Optional opening USD deposit.
+    AccountUpdateRequest:
+      type: object
+      required:
+      - accountName
+      properties:
+        accountName:
+          type: string
+          minLength: 1
+          maxLength: 100
+    HoldingCreateRequest:
+      type: object
+      required:
+      - symbol
+      - quantity
+      properties:
+        symbol:
+          type: string
+          pattern: ^[A-Za-z0-9.\-]{1,15}$
+        quantity:
+          type: integer
+          minimum: 1
+        unitPrice:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+          description: USD per share. Defaults to the close of `date`.
+        date:
+          type: string
+          format: date
+          description: Trade date. Defaults to today; not in the future.
+    ImportError:
+      type: object
+      required:
+      - row
+      - message
+      properties:
+        row:
+          type: integer
+          description: 1-based line number in the file (the header is line 1).
+        message:
+          type: string
+    ImportResponse:
+      type: object
+      required:
+      - imported
+      - errors
+      - dryRun
+      properties:
+        imported:
+          type: integer
+          description: Rows saved, or rows that would be saved on a dry run.
+        dryRun:
+          type: boolean
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportError'
     PageOfAccounts:
       allOf:
       - $ref: '#/components/schemas/PageMeta'
@@ -2402,6 +2617,12 @@ components:
           description: quantity * currentPrice (USD)
         currency:
           $ref: '#/components/schemas/Currency'
+        logoUrl:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: Company logo from the store (never fetched live here); null when none is stored yet.
     PortfolioResponse:
       type: object
       required:
@@ -4779,6 +5000,12 @@ components:
         seeded:
           type: boolean
           description: True when the data is stored ahead of time; other symbols are fetched on first use.
+        logoUrl:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: Company logo from the store (never fetched live here); null when none is stored yet.
     SecuritySearchResponse:
       type: object
       required:
