@@ -5,11 +5,11 @@ import { ChartCard } from '@/components/charts/ChartCard'
 import { fmt } from '@/components/charts/format'
 import { Meter } from '@/components/charts/Meter'
 import { DataTable } from '@/components/DataTable'
-import { sourceName } from '@/components/FreshnessBadge'
 import { PageHeader } from '@/components/PageHeader'
 import { StatGrid } from '@/components/StatGrid'
 import { Badge } from '@/components/ui/badge'
-import { DataFlowGraph, resourceName, StorageSankey } from './DataFlow'
+import { resourceName, sourceName } from '@/lib/sources'
+import { DataFlowGraph, StorageSankey } from './DataFlow'
 
 const ago = (iso?: string | null) => {
   if (!iso) return 'never'

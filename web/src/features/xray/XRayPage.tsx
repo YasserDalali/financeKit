@@ -23,18 +23,15 @@ import { ideas, metrics } from './ideas'
 
 type Pos = Schema<'PositionInput'>
 type Exposure = Schema<'LookThroughExposure'>
-const label = (s: string) => s.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())
 
 /** Portfolio X-Ray: read-only analysis of the selected account — what you really own through funds, what it costs and how to simplify it. Positions are edited in Account settings. */
 export default function XRayPage() {
   const { account } = useActiveAccount()
   const accountId = account?.id ?? 0
   const portfolio = $api.useQuery('get', '/api/v1/accounts/{accountId}/portfolio', { params: { path: { accountId } } }, { enabled: accountId > 0 })
-  const positions = useMemo<Pos[]>(() => (portfolio.data?.holdings ?? []).map((h) => ({ symbol: h.symbol, value: Math.round(h.currentValue) })), [portfolio.data])
+  const valid = useMemo<Pos[]>(() => (portfolio.data?.holdings ?? []).map((h) => ({ symbol: h.symbol, value: Math.round(h.currentValue) })).filter((p) => p.value > 0), [portfolio.data])
   const [taxRate, setTaxRate] = useState(0.15)
-
-  const valid = positions.filter((p) => p.symbol && p.value > 0)
-  const body = useDebounced(useMemo(() => ({ positions: valid, taxRate, benchmark: 'VT' }), [JSON.stringify(valid), taxRate]), 300)
+  const body = useDebounced(useMemo(() => ({ positions: valid, taxRate, benchmark: 'VT' }), [valid, taxRate]), 300)
   const analysis = $api.useQuery('post', '/api/v1/portfolios/analyze', { body }, { enabled: body.positions.length > 0, placeholderData: (p) => p })
   const a = analysis.data
 
@@ -87,7 +84,7 @@ export default function XRayPage() {
       {/* Bento: exposure thirds on top, risk contributors under them, fees as a tall tile on the right. */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
         <ChartCard className="lg:col-span-4" info="sector" title="Sector exposure" description="Through funds, identified holdings only" loading={analysis.isPending} error={analysis.isError}>
-          <BarList data={(a?.sectors ?? []).map((s) => ({ label: label(s.sector), value: s.weight }))} format={(v) => fmt.pct(v)} />
+          <BarList data={(a?.sectors ?? []).map((s) => ({ label: fmt.label(s.sector), value: s.weight }))} format={(v) => fmt.pct(v)} />
         </ChartCard>
         <ChartCard className="lg:col-span-4" info="geography" title="Country exposure" description="Company domicile from SEC filings; unknown is shown, not guessed" loading={analysis.isPending} error={analysis.isError}>
           <BarList data={(a?.countries ?? []).map((c) => ({ label: c.country ?? 'Unknown', value: c.weight, hint: c.region ?? 'Domicile not found; not guessed' }))} format={(v) => fmt.pct(v)} />

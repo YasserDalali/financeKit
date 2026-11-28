@@ -1,10 +1,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { Schema } from '@/api/types'
-
-const SOURCES: Record<string, string> = { tiingo: 'Tiingo', sec: 'SEC', finnhub: 'Finnhub', fmp: 'FMP', fred: 'FRED', bls: 'BLS', comtrade: 'UN Comtrade', french: 'Ken French', worldbank: 'World Bank', imf: 'IMF', oecd: 'OECD', yahoo: 'Yahoo', alpaca: 'Alpaca', bea: 'BEA', treasury: 'US Treasury', nyfed: 'NY Fed' }
-/** Display name of a data source id ("sec" → "SEC"). */
-export const sourceName = (id: string) => SOURCES[id.toLowerCase()] ?? id.charAt(0).toUpperCase() + id.slice(1)
+import { sourceName } from '@/lib/sources'
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 

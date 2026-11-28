@@ -4,8 +4,8 @@ import { freshness } from './fixtures'
 import { SP_SECTORS } from './research'
 import { cov, lastClose, positions as accountPositions, prices, returns, sec } from './universe'
 
-export const EXPENSE: Record<string, number> = { SPY: 0.000945, VOO: 0.0003, VTI: 0.0003, IVV: 0.0003, QQQ: 0.002, VNQ: 0.0013, SCHD: 0.0006, GLD: 0.004, AGG: 0.0003, VT: 0.0006, XLK: 0.0009 }
-export const YIELD: Record<string, number> = { SPY: 0.012, VOO: 0.0125, VTI: 0.013, QQQ: 0.006, VNQ: 0.039, SCHD: 0.036, GLD: 0, AGG: 0.037, KO: 0.03, JNJ: 0.031, XOM: 0.034, JPM: 0.022, AAPL: 0.005, MSFT: 0.007, NVDA: 0.0003 }
+const EXPENSE: Record<string, number> = { SPY: 0.000945, VOO: 0.0003, VTI: 0.0003, IVV: 0.0003, QQQ: 0.002, VNQ: 0.0013, SCHD: 0.0006, GLD: 0.004, AGG: 0.0003, VT: 0.0006, XLK: 0.0009 }
+const YIELD: Record<string, number> = { SPY: 0.012, VOO: 0.0125, VTI: 0.013, QQQ: 0.006, VNQ: 0.039, SCHD: 0.036, GLD: 0, AGG: 0.037, KO: 0.03, JNJ: 0.031, XOM: 0.034, JPM: 0.022, AAPL: 0.005, MSFT: 0.007, NVDA: 0.0003 }
 const SECTOR_OF = new Map(SP_SECTORS.flatMap(([s, list]) => list.map((x) => [x, s] as const)))
 const sectorOf = (s: string) => SECTOR_OF.get(s) ?? (sec(s).sector === 'UNKNOWN' ? 'DIVERSIFIED' : sec(s).sector)
 const isFund = (s: string) => sec(s).type === 'ETF' || s in EXPENSE
@@ -82,7 +82,7 @@ export function analyze(req: Schema<'PortfolioAnalysisRequest'>): Schema<'Portfo
   }
 }
 
-export const accountPositionsInput = (id: number) => accountPositions(id).map(([symbol, q]) => ({ symbol, value: q * lastClose(symbol) }))
+const accountPositionsInput = (id: number) => accountPositions(id).map(([symbol, q]) => ({ symbol, value: q * lastClose(symbol) }))
 
 export function riskContributions(id: number): Schema<'RiskContributionsResponse'> {
   const r = riskStats(accountPositionsInput(id))

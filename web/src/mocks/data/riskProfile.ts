@@ -45,7 +45,7 @@ const BANDS: { band: Schema<'RiskBand'>; upTo: number; maxDrawdown: number; targ
 ]
 const bandFor = (score: number) => BANDS.find((b) => Math.round(score) <= b.upTo)!
 
-export class InvalidAnswers extends Error {}
+class InvalidAnswers extends Error {}
 
 /** Scores answers exactly as docs/risk-profile.md describes. */
 export function score(accountId: number, req: Schema<'RiskProfileRequest'>): Schema<'RiskProfile'> {

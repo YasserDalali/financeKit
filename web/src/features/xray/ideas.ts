@@ -1,7 +1,7 @@
 import type { Schema } from '@/api/types'
 
 type Pos = Schema<'PositionInput'>
-export type Idea = { id: string; title: string; why: string; positions: Pos[] }
+type Idea = { id: string; title: string; why: string; positions: Pos[] }
 
 /** Rule-based rebalance ideas from an analysis. Each idea is a full new position list, measured by the same analyze endpoint. */
 export function ideas(positions: Pos[], a: Schema<'PortfolioAnalysisResponse'>): Idea[] {

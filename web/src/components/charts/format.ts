@@ -7,6 +7,8 @@ const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFra
 const nil = (v: number | null | undefined): v is null | undefined => v === null || v === undefined || Number.isNaN(v)
 
 export const fmt = {
+  /** API enum value as words: "INFORMATION_TECHNOLOGY" → "Information technology". */
+  label: (s?: string | null) => (s ? s.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : '—'),
   usd: (v?: number | null) => (nil(v) ? '—' : Math.abs(v) >= 1000 ? usd0.format(v) : usd2.format(v)),
   usdCompact: (v?: number | null) => (nil(v) ? '—' : compactUsd.format(v)),
   num: (v?: number | null, digits = 2) => (nil(v) ? '—' : v.toFixed(digits)),
