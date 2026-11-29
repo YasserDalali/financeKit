@@ -29,11 +29,35 @@ I built FinRisk for people with a low risk tolerance, and for myself. If a big d
 
 You enter your accounts and trades. It then looks at the portfolio in five ways: risk, fundamentals, valuation, stress tests and market intelligence. So you can ask how concentrated you are, how much your holdings overlap and move together, what your ETFs really hold, what a stock is worth, and what a recession would do to you. It gives analysis, not investment advice.
 
-There is only one kind of user, the investor. Your accounts, trades and holdings are private to you. Market data is shared by everyone and stored once, because there is no reason to fetch the same closing price twice. The landing page is live at [finance-kit-bay.vercel.app](https://finance-kit-bay.vercel.app/).
+There is only one kind of user, the investor. Your accounts, trades and holdings are private to you. Market data is shared by everyone and stored once, because there is no reason to fetch the same closing price twice.
+
+It is live. The landing page is at [finance-kit-bay.vercel.app](https://finance-kit-bay.vercel.app/). Its **Try Demo** button opens the web app, which runs on Vercel. The API runs on Render at [finrisk-api-08h5.onrender.com](https://finrisk-api-08h5.onrender.com/api/v1/health). Render's free plan sleeps when idle, so the first request after a pause can take up to a minute.
 
 <img alt="Landing page hero: the title Know what you own over a blue background with glass cubes." src="docs/images/screens/hero.png" width="100%">
 
 <img alt="Use-case diagram. The investor uses two packages: portfolio, private to each investor, and the five lenses on shared market data. Data sources serve the lenses." src="docs/images/uml-usecases.png" width="100%">
+
+## The web app
+
+The web app is in [`web/`](web/). It is a React app that reads everything from the API. The API contract, [`docs/openapi/finrisk.yaml`](docs/openapi/finrisk.yaml), is the single source of truth. The app generates its types and its form validation from that file, so a change in the contract shows up as a type error before it shows up as a bug.
+
+Sign-in goes through Clerk. Without a Clerk key, the app falls back to a local email and password login. Your portfolio pages are private. Securities, macro data and data status show shared market data.
+
+| Area | What you can do |
+|---|---|
+| Overview | See the account's value over 12 months against the money put in, its allocation, its largest holdings, upcoming earnings, and a live S&P 500 heatmap from TradingView. |
+| Holdings | Add a holding with a buy price and date, remove one, or upload a CSV of trades. The app checks the file first and lists every bad row. It saves nothing until the file is clean. |
+| Risk | See the risk score, which holdings add the most volatility, beta and alpha, how holdings move together, drawdown, downside, sector, factor and region exposure, and possible future paths from a Monte Carlo run. |
+| Stress test | Move the shock sliders and see the result at once, with the impact on each holding, worst first. |
+| X-Ray | See what your funds really hold, and where funds overlap. This page only reads. Change positions in Account settings. |
+| Account settings | Rename the account, edit positions, take the risk-tolerance wizard, or delete the account. |
+| Securities | Search a symbol. Read its profile, fundamentals, valuation (DCF, dividend discount, Lynch, peers), insiders, filings and fund holdings. |
+| Macro | Compare countries on yearly indicators. Read US trade flows, factor returns and recession dates. |
+| Data status | See where each number comes from, what is stored, what is out of date and how much of each free quota is used. Two diagrams show the flow. It is open to every signed-in user. |
+
+A new account opens a second step. You add holdings one by one, or upload a CSV. You can also create a test portfolio. It is built from real stored closing prices, not placeholder numbers. A **Connect portfolio** button is there for brokerage sync, but it is disabled. Trades are meant to come from a brokerage, so the API has no buy, sell, deposit or withdraw calls.
+
+The web app shows real data by default. To work on the screens without a backend, set `VITE_USE_MOCKS=true`. Placeholder handlers then answer every request. See the [developer guide](docs/developer-guide.md#run-the-web-app) for setup.
 
 ## What I wanted to practice
 
@@ -150,8 +174,10 @@ The price of all this is small. After a long idle stretch, the first visitor may
 
 <img alt="A browser calls the React frontend on Vercel, which calls the Spring Boot backend on Render. The backend is a stack of five Maven modules. It talks to Prisma Postgres over JDBC and to the data sources over HTTP." src="docs/images/ds-infra.png" width="100%">
 
-The frontend is a static React build on Vercel. The backend is one Spring Boot jar on Render, built from five Maven modules. The `marketdata-api` module holds the ports and the shared records. `marketdata` holds the vendor adapters and the cache. `risk` holds portfolios and risk metrics, and `valuation` holds DCF, DDM, Lynch and peer analysis. `app` starts everything. Valuation and risk depend only on `marketdata-api`, so they cannot see a vendor.
+The frontend is a static React build on Vercel. The backend is one Spring Boot jar on Render, built from five Maven modules. The `api` module generates the controller interfaces and the request and response types from the OpenAPI file. The `marketdata-api` module holds the ports and the shared records. `marketdata` holds the vendor adapters and the cache. `valuation` holds DCF, DDM, Lynch and peer analysis. `app` holds accounts, portfolios, risk, stress tests, sign-in and the startup wiring, and it starts everything. Valuation and the risk code depend only on `marketdata-api`, so they cannot see a vendor.
 
 The database is Prisma Postgres. I do not use the Prisma ORM. The backend talks to it with plain JDBC and Flyway over the direct connection string. The free plan gives 200k database operations a month and 2 GB of storage, and every query counts against that. That is why Caffeine sits in front of reads, inserts are batched and the seed is sized to fit. Plans change, so check [prisma.io/pricing](https://www.prisma.io/pricing) for current limits. Render's free web service also sleeps after a while with no traffic, which is the reason refreshing happens on visits.
 
-To set up, run, deploy and call the services on `master`, read the [developer guide](docs/developer-guide.md).
+Three small files describe the deploy. [`render.yaml`](render.yaml) is a Render Blueprint for the backend. It builds the Docker image and asks you for each secret once. [`web/vercel.json`](web/vercel.json) tells Vercel to build the web app and send every path to `index.html`. The landing page is a second Vercel project. Two settings link the pieces. The backend needs `CORS_ORIGINS` to list the web app's address. The landing page needs `VITE_APP_URL` to point at the web app's login. Secrets such as the database URL and the API keys live in the Render and Vercel dashboards and never in git.
+
+To set up, run, deploy and call the services, read the [developer guide](docs/developer-guide.md).
