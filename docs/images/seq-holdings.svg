@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2878" width="1600" height="2878" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs>
+<pattern id="minor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ebebed" stroke-width="0.6"/></pattern>
+<pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#minor)"/><path d="M100 0H0V100" fill="none" stroke="#d8d8db" stroke-width="0.9"/></pattern>
+<marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#0a0b1f"/></marker>
+<clipPath id="sheetclip"><rect width="1600" height="2878" rx="24"/></clipPath>
+</defs>
+<style>
+.ink{stroke:#0a0b1f;fill:none;stroke-width:1.5;stroke-linejoin:round}.thin{stroke:#0a0b1f;fill:none;stroke-width:1}
+.acc{stroke:#0014dc;fill:none;stroke-width:2}.dash{stroke:#0a0b1f;fill:none;stroke-width:1;stroke-dasharray:4 3}
+.t{fill:#0a0b1f;font-size:11px;letter-spacing:1.6px;font-weight:600}.h{fill:#0a0b1f;font-size:15px;font-weight:700;letter-spacing:.6px}
+.s{fill:#5b6270;font-size:12px}.n{fill:#0014dc;font-size:9.5px;font-weight:700;text-anchor:middle}
+</style>
+<g clip-path="url(#sheetclip)"><rect width="1600" height="2878" fill="#ffffff"/><rect width="1600" height="2878" fill="url(#major)"/>
+<rect x="20" y="20" width="1560" height="2838" rx="14" class="ink"/><rect x="30" y="30" width="1540" height="2818" rx="8" class="thin"/>
+<text x="60" y="108" fill="#0a0b1f" font-size="36" font-weight="600">Holdings and CSV import</text>
+<line x1="60" y1="132" x2="1540" y2="132" class="thin"/>
+<defs>
+<marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M1 1L13 7L1 13z" fill="#fff" stroke="#0a0b1f" stroke-width="1.3"/></marker>
+<marker id="dia" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" orient="auto-start-reverse"><path d="M1 5L9 1L17 5L9 9z" fill="#0a0b1f"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#0a0b1f" stroke-width="1.4"/></marker>
+<marker id="one" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M6 1V13M10 1V13" stroke="#0a0b1f" stroke-width="1.3"/></marker>
+<marker id="many" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto-start-reverse"><path d="M15 1L3 8L15 15M3 8H15M1 2V14" fill="none" stroke="#0a0b1f" stroke-width="1.3"/></marker>
+</defs>
+<text x="60" y="156" class="s" text-anchor="start" style="font-size:12.5px">Paths start with /api/v1. Add, remove and import check that the account belongs to the caller. Another user's account gives 404.</text>
+<path d="M1330 150 H1368" class="ink" marker-end="url(#ae)"/><text x="1378" y="154" class="s" text-anchor="start" style="font-size:12px">request</text>
+<path d="M1448 150 H1486" class="ink" style="stroke-dasharray:6 4" marker-end="url(#open)"/><text x="1496" y="154" class="s" text-anchor="start" style="font-size:12px">reply</text>
+<line x1="150" y1="226" x2="150" y2="2646" class="dash"/>
+<rect x="78.0" y="180" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="150" y="200" class="h" text-anchor="middle" style="font-size:13px;">INVESTOR</text>
+<text x="150" y="217" class="s" text-anchor="middle" style="font-size:10.5px">in the browser</text>
+<line x1="430" y1="226" x2="430" y2="2646" class="dash"/>
+<rect x="358.0" y="180" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="430" y="200" class="h" text-anchor="middle" style="font-size:13px;">WEB APP</text>
+<text x="430" y="217" class="s" text-anchor="middle" style="font-size:10.5px">React</text>
+<line x1="800" y1="226" x2="800" y2="2646" class="dash"/>
+<rect x="728.0" y="180" width="144" height="46" style="fill:#ebedff;stroke:#0014dc;stroke-width:1.5"/>
+<text x="800" y="200" class="h" text-anchor="middle" style="font-size:13px;fill:#0014dc">API</text>
+<text x="800" y="217" class="s" text-anchor="middle" style="font-size:10.5px">Spring Boot</text>
+<line x1="1110" y1="226" x2="1110" y2="2646" class="dash"/>
+<rect x="1038.0" y="180" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="1110" y="200" class="h" text-anchor="middle" style="font-size:13px;">POSTGRES</text>
+<text x="1110" y="217" class="s" text-anchor="middle" style="font-size:10.5px">transactions, securities</text>
+<line x1="1400" y1="226" x2="1400" y2="2646" class="dash"/>
+<rect x="1328.0" y="180" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="1400" y="200" class="h" text-anchor="middle" style="font-size:13px;">MARKET DATA</text>
+<text x="1400" y="217" class="s" text-anchor="middle" style="font-size:10.5px">stored prices, waterfall</text>
+<rect x="56" y="272" width="1438" height="60" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/>
+<text x="68" y="293" class="t" text-anchor="start" style="font-size:12.5px;fill:#0014dc">1  ADD ONE HOLDING = RECORD ONE BUY</text>
+<text x="150" y="319" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">INVESTOR</text>
+<text x="430" y="319" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">WEB APP</text>
+<text x="800" y="319" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">API</text>
+<text x="1110" y="319" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">POSTGRES</text>
+<text x="1400" y="319" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">MARKET DATA</text>
+<path d="M156 366 H424" class="ink" style="" marker-end="url(#ae)"/>
+<text x="302.0" y="359" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">pick symbol, type shares, date, price?</text>
+<text x="168.60000000000002" y="359" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">1</text>
+<path d="M436 394 H794" class="ink" style="" marker-end="url(#ae)"/>
+<text x="627.0" y="387" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">POST /accounts/{accountId}/holdings</text>
+<text x="503.5" y="387" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">2</text>
+<path d="M806 422 H1104" class="ink" style="" marker-end="url(#ae)"/>
+<text x="967.0" y="415" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">symbol in securities?</text>
+<text x="889.7" y="415" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">3</text>
+<path d="M806 450 H1394" class="ink" style="" marker-end="url(#ae)"/>
+<text x="1112.0" y="443" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">profile(symbol), if not in securities</text>
+<text x="981.9" y="443" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">4</text>
+<path d="M794 514 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="507" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">404 NOT_FOUND</text>
+<text x="576.1" y="507" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">5</text>
+<path d="M424 542 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="535" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">toast: we could not find that symbol</text>
+<text x="175.2" y="535" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">6</text>
+<line x1="56" y1="554" x2="1494" y2="554" style="stroke:#0a0b1f;stroke-width:1;stroke-dasharray:6 4"/>
+<text x="68" y="571" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[symbol known, no unitPrice sent, no close found]</text>
+<path d="M806 600 H1394" class="ink" style="" marker-end="url(#ae)"/>
+<text x="1112.0" y="593" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">close on date, 7-day look-back</text>
+<text x="1005.0" y="593" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">7</text>
+<path d="M1394 628 H806" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="1112.0" y="621" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">no close, stored or live</text>
+<text x="1024.8" y="621" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">8</text>
+<path d="M794 656 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="649" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">503 DATA_UNAVAILABLE</text>
+<text x="553.0" y="649" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">9</text>
+<path d="M424 684 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="677" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">toast: enter the price you paid</text>
+<text x="191.7" y="677" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">10</text>
+<path d="M156 712 H424" class="ink" style="" marker-end="url(#ae)"/>
+<text x="302.0" y="705" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">type the price, press Add holding</text>
+<text x="185.10000000000002" y="705" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">11</text>
+<path d="M436 740 H794" class="ink" style="" marker-end="url(#ae)"/>
+<text x="627.0" y="733" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">POST again, with unitPrice</text>
+<text x="533.2" y="733" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">12</text>
+<line x1="56" y1="752" x2="1494" y2="752" style="stroke:#0a0b1f;stroke-width:1;stroke-dasharray:6 4"/>
+<text x="68" y="769" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[symbol known, and unitPrice sent or close found]</text>
+<path d="M806 798 H1394" class="ink" style="" marker-end="url(#ae)"/>
+<text x="1112.0" y="791" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">close on date, only if no unitPrice</text>
+<text x="988.5" y="791" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">13</text>
+<path d="M1394 826 H806" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="1112.0" y="819" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">close</text>
+<text x="1087.5" y="819" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">14</text>
+<path d="M806 854 H1104" class="ink" style="" marker-end="url(#ae)"/>
+<text x="967.0" y="847" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">INSERT transactions: one BUY</text>
+<text x="866.6" y="847" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">15</text>
+<path d="M794 882 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="875" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">201 TransactionResponse</text>
+<text x="543.1" y="875" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">16</text>
+<path d="M424 910 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="903" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">toast: Added N SYMBOL</text>
+<text x="224.7" y="903" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">17</text>
+<rect x="60" y="468" width="1430" height="458" style="fill:none;stroke:#0a0b1f;stroke-width:1"/><path d="M60 488 H107 L115 480 V468" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/><text x="68" y="483" class="t" text-anchor="start" style="font-size:10px">alt</text><text x="123" y="483" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:11px">[symbol unknown: not in securities, no profile]</text>
+<text x="123" y="483" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[symbol unknown: not in securities, no profile]</text>
+<rect x="56" y="968" width="1438" height="60" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/>
+<text x="68" y="989" class="t" text-anchor="start" style="font-size:12.5px;fill:#0014dc">2  UPLOAD A CSV: DRY RUN FIRST, THEN IMPORT</text>
+<text x="150" y="1015" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">INVESTOR</text>
+<text x="430" y="1015" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">WEB APP</text>
+<text x="800" y="1015" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">API</text>
+<text x="1110" y="1015" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">POSTGRES</text>
+<text x="1400" y="1015" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">MARKET DATA</text>
+<path d="M156 1098 H424" class="ink" style="" marker-end="url(#ae)"/>
+<text x="302.0" y="1091" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">click Template</text>
+<text x="247.8" y="1091" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">18</text>
+<path d="M424 1126 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="1119" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">finrisk-import-template.csv</text>
+<text x="204.9" y="1119" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">19</text>
+<rect x="60" y="1052" width="1430" height="90" style="fill:none;stroke:#0a0b1f;stroke-width:1"/><path d="M60 1072 H107 L115 1064 V1052" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/><text x="68" y="1067" class="t" text-anchor="start" style="font-size:10px">opt</text><text x="123" y="1067" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:11px">[template link: file built in the browser, no API call]</text>
+<text x="123" y="1067" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[template link: file built in the browser, no API call]</text>
+<path d="M156 1170 H424" class="ink" style="" marker-end="url(#ae)"/>
+<text x="302.0" y="1163" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">choose a .csv file</text>
+<text x="234.6" y="1163" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">20</text>
+<path d="M436 1198 H794" class="ink" style="" marker-end="url(#ae)"/>
+<text x="627.0" y="1191" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">POST /accounts/{accountId}/import?dryRun=true</text>
+<text x="470.5" y="1191" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">21</text>
+<path d="M794 1262 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="1255" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">400 VALIDATION_ERROR</text>
+<text x="553.0" y="1255" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">22</text>
+<path d="M424 1290 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="1283" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">shows the error message</text>
+<text x="218.10000000000002" y="1283" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">23</text>
+<line x1="56" y1="1302" x2="1494" y2="1302" style="stroke:#0a0b1f;stroke-width:1;stroke-dasharray:6 4"/>
+<text x="68" y="1319" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[file accepted: every row checked, none saved]</text>
+<path d="M806 1348 H840 V1364 H808" class="ink" style="" marker-end="url(#ae)"/>
+<text x="860" y="1360" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">24</text>
+<text x="872" y="1360" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">parse every row: date, symbol, side, quantity, price</text>
+<path d="M806 1396 H1104" class="ink" style="" marker-end="url(#ae)"/>
+<text x="967.0" y="1389" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">symbols known? quantity held per symbol</text>
+<text x="830.3" y="1389" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">25</text>
+<path d="M806 1424 H1394" class="ink" style="" marker-end="url(#ae)"/>
+<text x="1112.0" y="1417" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">profile(symbol), for symbols not in securities</text>
+<text x="952.2" y="1417" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">26</text>
+<path d="M806 1452 H840 V1468 H808" class="ink" style="" marker-end="url(#ae)"/>
+<text x="860" y="1464" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">27</text>
+<text x="872" y="1464" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">replay rows in date order: SELL above held = error</text>
+<text x="812" y="1496" class="s" text-anchor="start" style="font-size:11px;font-weight:700;fill:#0014dc;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round">dryRun = true: no INSERT, nothing is saved</text>
+<path d="M794 1526 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="1519" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">200 {imported: N, dryRun: true, errors}</text>
+<text x="490.3" y="1519" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">28</text>
+<path d="M424 1554 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="1547" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">N rows ready, problem lines listed</text>
+<text x="181.8" y="1547" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">29</text>
+<rect x="60" y="1216" width="1430" height="354" style="fill:none;stroke:#0a0b1f;stroke-width:1"/><path d="M60 1236 H107 L115 1228 V1216" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/><text x="68" y="1231" class="t" text-anchor="start" style="font-size:10px">alt</text><text x="123" y="1231" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:11px">[file rejected: wrong header, over 1 MB, over 5000 rows]</text>
+<text x="123" y="1231" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[file rejected: wrong header, over 1 MB, over 5000 rows]</text>
+<path d="M156 1634 H424" class="ink" style="" marker-end="url(#ae)"/>
+<text x="302.0" y="1627" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">press Import N rows</text>
+<text x="231.3" y="1627" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">30</text>
+<path d="M436 1662 H794" class="ink" style="" marker-end="url(#ae)"/>
+<text x="627.0" y="1655" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">POST /accounts/{accountId}/import?dryRun=false</text>
+<text x="467.20000000000005" y="1655" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">31</text>
+<path d="M806 1690 H840 V1706 H808" class="ink" style="" marker-end="url(#ae)"/>
+<text x="860" y="1702" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">32</text>
+<text x="872" y="1702" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">same checks again on the same file</text>
+<path d="M806 1738 H1104" class="ink" style="" marker-end="url(#ae)"/>
+<text x="967.0" y="1731" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">INSERT transactions: good rows only</text>
+<text x="843.5" y="1731" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">33</text>
+<path d="M794 1766 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="1759" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">200 {imported: N, dryRun: false}</text>
+<text x="513.4" y="1759" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">34</text>
+<path d="M424 1794 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="1787" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">toast: Imported N rows</text>
+<text x="221.4" y="1787" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">35</text>
+<line x1="56" y1="1806" x2="1494" y2="1806" style="stroke:#0a0b1f;stroke-width:1;stroke-dasharray:6 4"/>
+<text x="68" y="1823" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[investor cancels]</text>
+<path d="M156 1852 H424" class="ink" style="" marker-end="url(#ae)"/>
+<text x="302.0" y="1845" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">press Cancel</text>
+<text x="254.39999999999998" y="1845" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">36</text>
+<path d="M424 1880 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="1873" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">file dropped, no API call</text>
+<text x="211.5" y="1873" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">37</text>
+<rect x="60" y="1588" width="1430" height="308" style="fill:none;stroke:#0a0b1f;stroke-width:1"/><path d="M60 1608 H107 L115 1600 V1588" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/><text x="68" y="1603" class="t" text-anchor="start" style="font-size:10px">alt</text><text x="123" y="1603" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:11px">[investor imports: N is at least 1]</text>
+<text x="123" y="1603" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[investor imports: N is at least 1]</text>
+<rect x="56" y="1938" width="1438" height="60" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/>
+<text x="68" y="1959" class="t" text-anchor="start" style="font-size:12.5px;fill:#0014dc">3  REMOVE A HOLDING</text>
+<text x="150" y="1985" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">INVESTOR</text>
+<text x="430" y="1985" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">WEB APP</text>
+<text x="800" y="1985" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">API</text>
+<text x="1110" y="1985" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">POSTGRES</text>
+<text x="1400" y="1985" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">MARKET DATA</text>
+<path d="M156 2032 H424" class="ink" style="" marker-end="url(#ae)"/>
+<text x="302.0" y="2025" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">press the bin, confirm Remove SYMBOL</text>
+<text x="175.2" y="2025" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">38</text>
+<path d="M436 2060 H794" class="ink" style="" marker-end="url(#ae)"/>
+<text x="627.0" y="2053" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">DELETE /accounts/{accountId}/holdings/{symbol}</text>
+<text x="467.20000000000005" y="2053" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">39</text>
+<path d="M806 2088 H1104" class="ink" style="" marker-end="url(#ae)"/>
+<text x="967.0" y="2081" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">DELETE transactions of the symbol</text>
+<text x="850.1" y="2081" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">40</text>
+<path d="M794 2152 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="2145" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">204</text>
+<text x="609.1" y="2145" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">41</text>
+<path d="M424 2180 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="2173" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">toast: SYMBOL removed</text>
+<text x="224.7" y="2173" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">42</text>
+<line x1="56" y1="2192" x2="1494" y2="2192" style="stroke:#0a0b1f;stroke-width:1;stroke-dasharray:6 4"/>
+<text x="68" y="2209" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[no trade of that symbol in the account]</text>
+<path d="M794 2238 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="2231" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">404 NOT_FOUND</text>
+<text x="576.1" y="2231" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">43</text>
+<path d="M424 2266 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="2259" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">toast: error message</text>
+<text x="228.0" y="2259" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">44</text>
+<rect x="60" y="2106" width="1430" height="176" style="fill:none;stroke:#0a0b1f;stroke-width:1"/><path d="M60 2126 H107 L115 2118 V2106" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/><text x="68" y="2121" class="t" text-anchor="start" style="font-size:10px">alt</text><text x="123" y="2121" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:11px">[at least one row deleted]</text>
+<text x="123" y="2121" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[at least one row deleted]</text>
+<rect x="56" y="2324" width="1438" height="60" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/>
+<text x="68" y="2345" class="t" text-anchor="start" style="font-size:12.5px;fill:#0014dc">4  HOLDINGS ARE DERIVED FROM TRADES ON EVERY READ</text>
+<text x="150" y="2371" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">INVESTOR</text>
+<text x="430" y="2371" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">WEB APP</text>
+<text x="800" y="2371" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">API</text>
+<text x="1110" y="2371" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">POSTGRES</text>
+<text x="1400" y="2371" class="t" text-anchor="middle" style="font-size:9.5px;fill:#5b6270">MARKET DATA</text>
+<path d="M436 2418 H470 V2434 H438" class="ink" style="" marker-end="url(#ae)"/>
+<text x="490" y="2430" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">45</text>
+<text x="502" y="2430" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">after each edit: refetch all queries</text>
+<path d="M436 2466 H794" class="ink" style="" marker-end="url(#ae)"/>
+<text x="627.0" y="2459" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">GET /accounts/{accountId}/portfolio</text>
+<text x="503.5" y="2459" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">46</text>
+<path d="M806 2494 H1104" class="ink" style="" marker-end="url(#ae)"/>
+<text x="967.0" y="2487" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">SELECT transactions ORDER BY date, id</text>
+<text x="836.9" y="2487" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">47</text>
+<path d="M806 2522 H840 V2538 H808" class="ink" style="" marker-end="url(#ae)"/>
+<text x="860" y="2534" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">48</text>
+<text x="872" y="2534" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">sum BUY and SELL per symbol, average cost</text>
+<path d="M806 2570 H1394" class="ink" style="" marker-end="url(#ae)"/>
+<text x="1112.0" y="2563" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">latest close per symbol</text>
+<text x="1028.1" y="2563" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">49</text>
+<path d="M794 2598 H436" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="627.0" y="2591" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">200 holdings with quantity, value</text>
+<text x="510.1" y="2591" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">50</text>
+<path d="M424 2626 H156" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="302.0" y="2619" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">holdings table updates</text>
+<text x="221.4" y="2619" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">51</text>
+<text x="60" y="2676" class="t" text-anchor="start" style="">WHAT THE CODE DOES</text>
+<path d="M60 2690 H478 L490 2702 V2814 H60 Z" style="fill:#f5f6fa;stroke:#0014dc;stroke-width:1.2"/><path d="M478 2690 V2702 H490" style="fill:none;stroke:#0014dc;stroke-width:1.2"/><text x="72" y="2712" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">The account stores trades, not holdings.</text><text x="72" y="2730" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Table transactions: symbol, BUY or SELL, quantity,</text><text x="72" y="2748" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">unit price, date. Cash is never changed.</text><text x="72" y="2766" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">The API derives a holding on every read: it sums</text><text x="72" y="2784" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">the trades per symbol and keeps average cost.</text><text x="72" y="2802" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">A symbol with quantity zero or less is hidden.</text>
+<path d="M510 2690 H928 L940 2702 V2814 H510 Z" style="fill:#f5f6fa;stroke:#0a0b1f;stroke-width:1.2"/><path d="M928 2690 V2702 H940" style="fill:none;stroke:#0a0b1f;stroke-width:1.2"/><text x="522" y="2712" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Add holding needs a symbol and shares (whole number,</text><text x="522" y="2730" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">at least 1). Date defaults to today. Future date: 400.</text><text x="522" y="2748" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Price defaults to the close on the date, or on the</text><text x="522" y="2766" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">last trading day before it (7-day look-back).</text><text x="522" y="2784" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">A price of zero or less: 400.</text><text x="522" y="2802" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Remove holding deletes every trade of that symbol.</text>
+<path d="M960 2690 H1348 L1360 2702 V2814 H960 Z" style="fill:#f5f6fa;stroke:#0a0b1f;stroke-width:1.2"/><path d="M1348 2690 V2702 H1360" style="fill:none;stroke:#0a0b1f;stroke-width:1.2"/><text x="972" y="2712" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">CSV header: date,symbol,side,quantity,price.</text><text x="972" y="2730" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Limits: 1 MB, 5000 rows. date: YYYY-MM-DD, not future.</text><text x="972" y="2748" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">side: BUY or SELL. quantity: whole number, 1 or more.</text><text x="972" y="2766" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">price: above 0. A SELL above the quantity held on</text><text x="972" y="2784" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">that date is an error. Problem rows are skipped.</text><text x="972" y="2802" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Good rows are kept.</text>
+<rect x="1380" y="2758" width="160" height="70" class="ink"/><line x1="1380" y1="2793" x2="1540" y2="2793" class="thin"/><line x1="1460" y1="2793" x2="1460" y2="2828" class="thin"/><text x="1392" y="2780" class="t">UML-SEQ-HOLDINGS</text><text x="1392" y="2816" class="s">UML SEQ</text><text x="1472" y="2816" class="s">REV A</text></g></svg>

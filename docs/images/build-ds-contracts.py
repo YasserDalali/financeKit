@@ -1,89 +1,92 @@
-# DS-03: interface design for the waterfall, flat UML class diagram. Facts come from docs/data-sources/contracts.md,
-# sections 3 and 4. Status: designed. The built code (branch refactor/java-monolith) has MarketData, FailoverMarketData
-# and CachingMarketData only.
+# DS-03: the data ports, the waterfall and the sources, as built. Flat UML class diagram.
+# Code: backend/marketdata-api/.../{PriceData,ReferenceData,FundamentalsData,MacroData,SignalsData,MarketData,Sourced}.java and
+# backend/marketdata/.../store/{MarketDataService,Waterfall,MarketStore,PortBackedMarketData}.java, sources/*.java, yahoo/YahooSource.java.
+# Not built (dashed box): Alpaca, SEC Form 4 / 13F / N-PORT bulk sets, BEA, IMF, OECD, Shiller (header of MarketDataService.java).
+from html import escape
 import blueprint as bp
-bp.H = 980
+bp.H = 1190
 from blueprint import ACC, INK
 import uml
 from uml import klass, line, note, package, text
 
-o = uml.sheet('Ports, feeds and the waterfall')
+o = uml.sheet('Ports, sources and the waterfall')
 
 # --- marketdata-api: what the domain sees -------------------------------------------------
-o.append(package(50, 160, 440, 770, 'MARKETDATA-API  (PURE JAVA, NO VENDORS)'))
+o.append(package(50, 160, 440, 880, 'MARKETDATA-API  (PURE JAVA, NO VENDORS)'))
 API = [('PriceData', ['daily(symbol, from, to)', 'riskFree(tenor, from, to)']),
-       ('ReferenceData', ['profile(symbol)', 'peers(symbol, limit)', 'holdings(etf)']),
-       ('FundamentalsData', ['statements(symbol, period, years)', 'dividends(symbol, from, to)']),
-       ('MacroData', ['series(id, from, to)', 'country(indicator, iso3, ...)', 'factors(model, from, to)',
-                      'recessions()', 'trade(reporter, partner, hs, year)']),
-       ('SignalsData', ['institutional(symbol)', 'insiders(symbol, since)', 'filings(symbol, forms, limit)',
-                        'recommendations(symbol)', 'nextEarnings(symbol)'])]
+       ('ReferenceData', ['profile(symbol)', 'peers(symbol, limit)', 'holdings(fund)', 'logo(symbol)']),
+       ('FundamentalsData', ['statements(symbol, periodType, years)']),
+       ('MacroData', ['series(id)', 'country(iso3, indicator)', 'factors()', 'recessions()', 'trade(reporter, partner, year, hs)']),
+       ('SignalsData', ['insiders(symbol)', 'institutional(symbol)', 'filings(symbol)', 'recommendations(symbol)', 'nextEarnings(symbol)'])]
 y, api_mid = 196, []
 for name, ops in API:
-    svg, (x, yy, w, h) = klass(70, y, 300, name, 'interface', ops=ops, lh=17)
-    o.append(svg); api_mid.append(yy + h / 2); y += h + 14
+    svg, (x, yy, w, h) = klass(70, y, 300, name, 'interface', ops=ops, lh=16)
+    o.append(svg); api_mid.append(yy + h / 2); y += h + 12
+svg, (x, yy, w, h) = klass(70, y, 300, 'MarketData', 'interface: valuation port', ops=[
+    'fetchDailyPrices, fetchProfile,', 'fetchQuote, fetchFundamentals,', 'fetchMetric, fetchPeers,', 'fetchEtfHoldings'], lh=16)
+o.append(svg)
+md_mid, md_bottom = yy + h / 2, yy + h
 o.append(line(f'M370 {api_mid[0]} H420 V{api_mid[-1]} H370'))
 for m in api_mid[1:-1]:
     o.append(line(f'M370 {m} H420'))
-o.append(text(70, 900, '+ canonical records: PricePoint, CompanyProfile,', style='font-size:12px'))
-o.append(text(70, 917, '   FundHoldings, FinancialStatement, ...', style='font-size:12px'))
+o.append(text(70, md_bottom + 22, 'Every answer is Sourced<T>(value, source, fetchedAt, stale),'.replace('<', '&lt;').replace('>', '&gt;'), style='font-size:12px'))
+o.append(text(70, md_bottom + 39, 'with canonical records: Close, Profile, Statement, Point, ...', style='font-size:12px'))
 
-# --- marketdata: adapters ---------------------------------------------------------------
-o.append(package(530, 160, 1020, 770, 'MARKETDATA  (ADAPTERS, THE DOMAIN NEVER IMPORTS THIS)'))
-svg, cm = klass(570, 196, 380, 'CachingMarketData', ops=['per-resource TTL in Caffeine', 'prices daily, 13F quarterly'], lh=17)
+# --- marketdata: store, waterfall, sources ---------------------------------------------------
+o.append(package(530, 160, 1020, 880, 'MARKETDATA  (STORE, WATERFALL, SOURCES; THE DOMAIN NEVER IMPORTS THIS)'))
+svg, ms = klass(570, 196, 360, 'MarketDataService', ops=['implements the five ports', 'one Waterfall.get per resource', 'layer order set per method',
+                                                         'sourceAvailability(), freshFor()'], accent=True, lh=16)
 o.append(svg)
-svg, wm = klass(570, 330, 380, 'WaterfallMarketData', ops=['implements all five *Data ports', 'one Waterfall per resource'], accent=True, lh=17)
+svg, wf = klass(570, 350, 360, 'Waterfall', attrs=['Layer(source, available, call)', 'Policy(fresh, maxStale, storable)', 'Policy.LIVE_ONLY: never stored'], ops=[
+    'get(resource, key, Policy, type, layers)', 'stored copy inside fresh TTL: serve it', 'past TTL, inside max stale: serve stale,',
+    '  refresh on a pool of 2 threads', 'else live layers, first non-empty wins', 'else stored copy up to max stale'], accent=True, lh=16)
 o.append(svg)
-svg, wf = klass(570, 480, 380, 'Waterfall<F extends Source>'.replace('<', '&lt;').replace('>', '&gt;'),
-                ops=['first(call): Optional&lt;T&gt;', 'firstList(call): List&lt;T&gt;', 'skips unavailable layers',
-                     'logs each fall-through, never throws'], accent=True, lh=17)
+svg, st = klass(570, 584, 360, 'MarketStore', attrs=['Caffeine: 5000 rows, 5 minutes', 'table market_cache (resource, cache_key,', '  payload TEXT, source, fetched_at)'],
+                ops=['get(resource, key)', 'put(resource, key, payload, ...)', 'summary()'], lh=16)
 o.append(svg)
-svg, fd = klass(570, 700, 380, 'PriceFeed, ProfileFeed, ...', 'interface',
-                ops=['one feed per resource', 'empty = no data', 'throws SourceUnavailableException', '  = broken now'], lh=17)
+svg, pb = klass(570, md_mid - 41, 360, 'PortBackedMarketData', ops=['reads PriceData, ReferenceData,', 'FundamentalsData; computes quote, ratios'], lh=16)
 o.append(svg)
-svg, sr = klass(1030, 196, 230, 'Source', 'interface', ops=['name()', 'available()'], lh=17)
-o.append(svg)
-# implements the ports (dashed, hollow triangle) from Waterfall and Caching to the api bracket
-o.append(line(f'M570 {cm[1]+40} H510 V{api_mid[2]} H424', 'dashed', end='tri'))
-o.append(line(f'M570 {wm[1]+40} H510', 'dashed'))
+ms_mid = ms[1] + ms[3] / 2
+# implements (dashed, hollow triangle)
+o.append(line(f'M570 {ms_mid} H510 V{api_mid[2]} H424', 'dashed', end='tri'))
 o.append(text(426, api_mid[2] - 12, 'implements', style='font-size:10.5px'))
-# caching wraps waterfall (uses), waterfall owns one Waterfall per resource, waterfall calls feeds
-o.append(line(f'M760 {cm[1]+cm[3]} V{wm[1]-2}', 'dashed', end='open'))
-o.append(text(770, cm[1] + cm[3] + 22, 'wraps', style='font-size:11px'))
-o.append(line(f'M760 {wm[1]+wm[3]} V{wf[1]-2}', start='dia'))
-o.append(text(770, wm[1] + wm[3] + 22, '1 per resource', style='font-size:11px'))
-o.append(line(f'M760 {wf[1]+wf[3]} V{fd[1]-2}', 'dashed', end='open'))
-o.append(text(770, wf[1] + wf[3] + 22, 'tries in order', style='font-size:11px'))
-# feeds extend Source
-o.append(line(f'M950 {fd[1]+20} H1145 V{sr[1]+sr[3]+2}', end='tri'))
-o.append(text(1000, fd[1] + 12, 'extends', style='font-size:11px'))
+o.append(line(f'M570 {md_mid} H372', 'dashed', end='tri'))
+o.append(text(402, md_mid - 8, 'implements', style='font-size:10.5px'))
+# uses
+o.append(line(f'M760 {ms[1]+ms[3]} V{wf[1]-2}', 'dashed', end='open'))
+o.append(text(770, ms[1] + ms[3] + 26, 'get()', style='font-size:11px'))
+o.append(line(f'M760 {wf[1]+wf[3]} V{st[1]-2}', 'dashed', end='open'))
+o.append(text(770, wf[1] + wf[3] + 26, 'reads, writes', style='font-size:11px'))
 
-# sources (right column)
-SRC = [('SecSource', ['Profile, Holdings, Statement,', 'Dividend, Peer, Institutional,', 'Insider, Filing']),
-       ('AlpacaSource', ['Price, Dividend']),
-       ('FinnhubSource', ['Profile, Statement, Peer, Insider,', 'Filing, Recommendation, Earnings'])]
-y = 330
+# sources, one column; MarketDataService builds one Layer per source
+SRC = [('SecSource', ['profile, filings, statements,', 'insiders']),
+       ('TiingoSource', ['daily prices (needs a key)']),
+       ('YahooSource', ['prices, profile, ETF holdings,', 'institutional']),
+       ('FinnhubSource', ['logo, peers, insiders, ratings,', 'earnings (needs a key)']),
+       ('TreasurySource', ['yields by tenor']),
+       ('MacroSources', ['BLS, NY Fed, EIA, FRED,', 'World Bank, French, NBER,', 'Comtrade']),
+       ('NportSource', ['fund holdings (SEC N-PORT)'])]
+y, smid = 196, []
 for name, feeds in SRC:
-    svg, (x, yy, w, h) = klass(1290, y, 250, name, attrs=feeds, lh=17)
-    o.append(svg)
-    o.append(line(f'M1290 {yy + 22} H1280', end=None))
-    y += h + 16
-src_bottom = y
-o.append(line(f'M1280 352 V{src_bottom - 30} ', 'dashed'))
-o.append(line(f'M1280 {src_bottom - 30} V{fd[1]+50} H952', 'dashed', end='tri'))
-o.append(text(1110, fd[1] + 44, 'implements feeds', style='font-size:11px'))
-o.append(text(1290, src_bottom + 14, '+ tiingo, yahoo, treasury, bls, bea, eia,', style='font-size:11.5px'))
-o.append(text(1290, src_bottom + 31, 'worldbank, oecd, imf, comtrade, french,', style='font-size:11.5px'))
-o.append(text(1290, src_bottom + 48, 'shiller, nber, nyfed, fred, alphavantage', style='font-size:11.5px'))
+    svg, (x, yy, w, h) = klass(1020, y, 270, name, attrs=feeds, lh=16)
+    o.append(svg); smid.append(yy + h / 2); y += h + 10
+o.append(line(f'M930 {ms_mid} H995'))
+o.append(line(f'M995 {smid[0]} V{smid[-1]}'))
+o.append(text(938, ms_mid - 8, 'layers', style='font-size:11px'))
+for m in smid:
+    o.append(line(f'M995 {m} H1018', 'dashed', end='open'))
+    o.append(line(f'M1290 {m} H1312'))
+o.append(line(f'M1312 {smid[0]} V{smid[-1]}'))
+svg, hp = klass(1330, 196, 210, 'Http', ops=['spend(source): counts calls', 'per minute, hour, day,', 'month; over budget it throws', 'SourceUnavailableException'], lh=16)
+o.append(svg)
+o.append(line(f'M1312 {196 + hp[3] / 2} H1328', 'dashed', end='open'))
 
-# shared adapters
-svg, sh = klass(1030, 780, 500, 'shared adapters: overlap handled once', ops=[
-    'UsGaapConcepts       us-gaap aliases (SEC, Finnhub)',
-    'SectorTaxonomy       SIC, Finnhub, Yahoo to 11 sectors',
-    'IdentifierResolver   ticker, CUSIP, CIK (OpenFIGI)',
-    'SeriesCatalog        macro ID to each source code'], lh=17)
-o.append(svg.replace('font-size:11px;fill:#0a0b1f', 'font-size:10.5px;fill:#0a0b1f;white-space:pre'))
-o.append(line(f'M1415 {src_bottom + 56} V{sh[1]-2}', 'dashed', end='open'))
-o.append(text(1425, src_bottom + 76 if src_bottom + 76 < sh[1] - 4 else sh[1] - 6, 'use', style='font-size:11px'))
+# not built
+PX, PY = 1330, 350
+o.append(f'<rect x="{PX}" y="{PY}" width="210" height="136" style="fill:#fff;stroke:{INK};stroke-width:1;stroke-dasharray:4 3"/>')
+o.append(text(PX + 12, PY + 22, 'PLANNED, NOT BUILT', 't'))
+for i, t in enumerate(['Alpaca (prices)', 'SEC Form 4, 13F, N-PORT', 'bulk sets', 'BEA, IMF, OECD', 'Shiller']):
+    o.append(text(PX + 12, PY + 46 + i * 18, escape(t), style='font-size:12px;fill:#0a0b1f'))
+o.append(note(1020, 890, 340, ['One Layer per source in each list. The order follows', 'waterfall.md, minus the planned sources.']))
 
 uml.finish(o, 'ds-contracts', 'DS-03 CONTRACTS', view='UML')

@@ -54,7 +54,7 @@ Scripts: `npm run gen:api` regenerates the types and the Zod schemas from the sp
 
 ### Sign-in with Clerk
 
-Set `CLERK_JWKS_URL` on the backend to `https://<your-clerk-domain>/.well-known/jwks.json`. In the Clerk dashboard, open Sessions, then Customize session token, and add `{"email": "{{user.primary_email_address}}", "name": "{{user.full_name}}"}`. Without that claim, new users are created as "Investor" with a placeholder email. Set `ADMIN_EMAIL` to make one account an admin.
+Set `CLERK_JWKS_URL` on the backend to `https://<your-clerk-domain>/.well-known/jwks.json`. In the Clerk dashboard, open Sessions, then Customize session token, and add `{"email": "{{user.primary_email_address}}", "name": "{{user.full_name}}"}`. Without that claim, new users are created as "Investor" with a placeholder email. `ADMIN_EMAIL` marks the account that registers with that email as an admin. Today the role is only a label. No backend code checks it, and Data status is open to every signed-in user.
 
 ### Deploy
 

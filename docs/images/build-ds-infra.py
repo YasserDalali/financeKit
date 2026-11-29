@@ -1,6 +1,6 @@
 # DS-06: infrastructure and stack. 3D at a free camera: icons lie on the roofs, every label is a flat billboard.
-# Facts: user decisions (Vercel, Render, Prisma Postgres), caching.md section 5, and the modular-monolith plan
-# (docs/superpowers/plans/2026-11-19-java-modular-monolith.md: modules).
+# Facts: web/vercel.json, render.yaml (Docker, Prisma Postgres DATABASE_URL), backend/pom.xml modules
+# (api, marketdata-api, marketdata, valuation, app; there is no risk module: risk, portfolio and identity live in app).
 import blueprint as bp
 bp.H = 880
 bp.VIEW = (32, 40)
@@ -42,8 +42,9 @@ o.append(face(0) + wire('M120 260 H218') + wire('M400 220 H528') +
 o.append(box(1100, 40, 180, 180, 0, 40, si('prisma', 0, 0, 48), acc=True))
 o.append(box(1100, 300, 180, 180, 0, 26, lu('globe', 0, 0, 48)))
 # monolith: five stacked module slabs, outermost at the bottom
-MODS = [('marketdata-api', 'port, canonical records'), ('marketdata', 'FMP, Yahoo adapters, Caffeine'),
-        ('risk', 'portfolio and risk, JDBC'), ('valuation', 'DCF, DDM, Lynch, peers'), ('app', 'Spring Boot entry point')]
+MODS = [('marketdata-api', 'ports, canonical records'), ('marketdata', 'waterfall, store, sources'),
+        ('valuation', 'DCF, DDM, Lynch, peers'), ('api', 'controller interfaces from OpenAPI'),
+        ('app', 'Spring Boot, risk, portfolio, identity')]
 mx, my, mw, md = 530, 40, 260, 230
 for i, (name, sub) in enumerate(MODS):
     z = i * 42

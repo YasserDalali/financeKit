@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1040" width="1600" height="1040" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs>
+<pattern id="minor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ebebed" stroke-width="0.6"/></pattern>
+<pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#minor)"/><path d="M100 0H0V100" fill="none" stroke="#d8d8db" stroke-width="0.9"/></pattern>
+<marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#0a0b1f"/></marker>
+<clipPath id="sheetclip"><rect width="1600" height="1040" rx="24"/></clipPath>
+</defs>
+<style>
+.ink{stroke:#0a0b1f;fill:none;stroke-width:1.5;stroke-linejoin:round}.thin{stroke:#0a0b1f;fill:none;stroke-width:1}
+.acc{stroke:#0014dc;fill:none;stroke-width:2}.dash{stroke:#0a0b1f;fill:none;stroke-width:1;stroke-dasharray:4 3}
+.t{fill:#0a0b1f;font-size:11px;letter-spacing:1.6px;font-weight:600}.h{fill:#0a0b1f;font-size:15px;font-weight:700;letter-spacing:.6px}
+.s{fill:#5b6270;font-size:12px}.n{fill:#0014dc;font-size:9.5px;font-weight:700;text-anchor:middle}
+</style>
+<g clip-path="url(#sheetclip)"><rect width="1600" height="1040" fill="#ffffff"/><rect width="1600" height="1040" fill="url(#major)"/>
+<rect x="20" y="20" width="1560" height="1000" rx="14" class="ink"/><rect x="30" y="30" width="1540" height="980" rx="8" class="thin"/>
+<text x="60" y="108" fill="#0a0b1f" font-size="36" font-weight="600">Sign-in and private data</text>
+<line x1="60" y1="132" x2="1540" y2="132" class="thin"/>
+<defs>
+<marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M1 1L13 7L1 13z" fill="#fff" stroke="#0a0b1f" stroke-width="1.3"/></marker>
+<marker id="dia" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" orient="auto-start-reverse"><path d="M1 5L9 1L17 5L9 9z" fill="#0a0b1f"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#0a0b1f" stroke-width="1.4"/></marker>
+<marker id="one" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M6 1V13M10 1V13" stroke="#0a0b1f" stroke-width="1.3"/></marker>
+<marker id="many" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto-start-reverse"><path d="M15 1L3 8L15 15M3 8H15M1 2V14" fill="none" stroke="#0a0b1f" stroke-width="1.3"/></marker>
+</defs>
+<line x1="200.0" y1="216" x2="200.0" y2="940" class="dash"/>
+<rect x="128.0" y="170" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="200.0" y="190" class="h" text-anchor="middle" style="font-size:13px;">BROWSER</text>
+<text x="200.0" y="207" class="s" text-anchor="middle" style="font-size:10.5px">React app on Vercel</text>
+<line x1="510.0" y1="216" x2="510.0" y2="940" class="dash"/>
+<rect x="438.0" y="170" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="510.0" y="190" class="h" text-anchor="middle" style="font-size:13px;">CLERK</text>
+<text x="510.0" y="207" class="s" text-anchor="middle" style="font-size:10.5px">sign-in and JWKS</text>
+<line x1="820.0" y1="216" x2="820.0" y2="940" class="dash"/>
+<rect x="748.0" y="170" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="820.0" y="190" class="h" text-anchor="middle" style="font-size:13px;">API</text>
+<text x="820.0" y="207" class="s" text-anchor="middle" style="font-size:10.5px">Spring Boot on Render</text>
+<line x1="1130.0" y1="216" x2="1130.0" y2="940" class="dash"/>
+<rect x="1058.0" y="170" width="144" height="46" style="fill:#fff;stroke:#0a0b1f;stroke-width:1.5"/>
+<text x="1130.0" y="190" class="h" text-anchor="middle" style="font-size:13px;">POSTGRES</text>
+<text x="1130.0" y="207" class="s" text-anchor="middle" style="font-size:10.5px">users, accounts</text>
+<path d="M206.0 268 H504.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="367.0" y="261" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">sign in (SignIn page, /login)</text>
+<text x="263.3" y="261" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">1</text>
+<path d="M504.0 304 H206.0" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="367.0" y="297" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">session</text>
+<text x="335.9" y="297" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">2</text>
+<path d="M206.0 340 H504.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="367.0" y="333" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">getToken()</text>
+<text x="326.0" y="333" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">3</text>
+<path d="M504.0 376 H206.0" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="367.0" y="369" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">session JWT (RS256)</text>
+<text x="296.3" y="369" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">4</text>
+<path d="M206.0 444 H814.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="522.0" y="437" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">POST /api/v1/auth/register | login</text>
+<text x="401.8" y="437" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">5</text>
+<path d="M826.0 480 H1124.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="987.0" y="473" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">find or insert users (bcrypt)</text>
+<text x="883.3" y="473" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">6</text>
+<path d="M814.0 516 H206.0" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="522.0" y="509" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">token (HS256 JWT, 12 h)</text>
+<text x="438.1" y="509" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">7</text>
+<rect x="110.0" y="228" width="1110.0" height="310" style="fill:none;stroke:#0a0b1f;stroke-width:1"/><path d="M110.0 248 H157.0 L165.0 240 V228" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/><text x="118.0" y="243" class="t" text-anchor="start" style="font-size:10px">alt</text><text x="173.0" y="243" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:11px">[VITE_CLERK_PUBLISHABLE_KEY set: Clerk sign-in]</text>
+<text x="173.0" y="243" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[VITE_CLERK_PUBLISHABLE_KEY set: Clerk sign-in]</text>
+<line x1="110.0" y1="400" x2="1220.0" y2="400" class="dash"/>
+<text x="122.0" y="417" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[else: no Clerk key, local email and password]</text>
+<path d="M206.0 590 H814.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="522.0" y="583" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">GET /api/v1/accounts + Bearer JWT</text>
+<text x="405.1" y="583" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">8</text>
+<path d="M814.0 648 H516.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="677.0" y="641" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">GET CLERK_JWKS_URL</text>
+<text x="609.6" y="641" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">9</text>
+<path d="M516.0 684 H814.0" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="677.0" y="677" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">public keys (JWKS)</text>
+<text x="609.6" y="677" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">10</text>
+<path d="M826.0 720 H1124.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="987.0" y="713" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">find user by external_id = sub</text>
+<text x="880.0" y="713" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">11</text>
+<path d="M826.0 756 H1124.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="987.0" y="749" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">first visit: INSERT users (USER)</text>
+<text x="873.4" y="749" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">12</text>
+<path d="M1124.0 792 H826.0" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="987.0" y="785" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">user id</text>
+<text x="955.9" y="785" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">13</text>
+<path d="M826.0 828 H1124.0" class="ink" style="" marker-end="url(#ae)"/>
+<text x="987.0" y="821" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">SELECT accounts WHERE user_id = id</text>
+<text x="866.8" y="821" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">14</text>
+<path d="M1124.0 864 H826.0" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="987.0" y="857" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">rows of this user only</text>
+<text x="906.4" y="857" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">15</text>
+<rect x="420.0" y="608" width="800.0" height="278" style="fill:none;stroke:#0a0b1f;stroke-width:1"/><path d="M420.0 628 H467.0 L475.0 620 V608" style="fill:#fff;stroke:#0a0b1f;stroke-width:1"/><text x="428.0" y="623" class="t" text-anchor="start" style="font-size:10px">opt</text><text x="483.0" y="623" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:11px">[Clerk token: sub is user_...]</text>
+<text x="483.0" y="623" class="s" text-anchor="start" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px">[Clerk token: sub is user_...]</text>
+<path d="M814.0 930 H206.0" class="ink" style="stroke-dasharray:6 4;" marker-end="url(#open)"/>
+<text x="522.0" y="923" class="s" text-anchor="middle" style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:11px;fill:#0a0b1f">200 page of accounts</text>
+<text x="448.0" y="923" class="s" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:12px;font-weight:700;fill:#0014dc">16</text>
+<path d="M1262 228 H1528 L1540 240 V298 H1262 Z" style="fill:#f5f6fa;stroke:#0a0b1f;stroke-width:1.2"/><path d="M1528 228 V240 H1540" style="fill:none;stroke:#0a0b1f;stroke-width:1.2"/><text x="1274" y="250" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Browser keeps the local token in</text><text x="1274" y="268" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">localStorage (finrisk.token) and sends</text><text x="1274" y="286" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">it as Bearer on every call.</text>
+<path d="M1262 322 H1528 L1540 334 V428 H1262 Z" style="fill:#f5f6fa;stroke:#0a0b1f;stroke-width:1.2"/><path d="M1528 322 V334 H1540" style="fill:none;stroke:#0a0b1f;stroke-width:1.2"/><text x="1274" y="344" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">ADMIN_EMAIL: registering with that</text><text x="1274" y="362" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">email gives role ADMIN, else USER.</text><text x="1274" y="380" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Clerk users are always USER.</text><text x="1274" y="398" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">The role rides in the token. Only</text><text x="1274" y="416" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">the web UI label reads it today.</text>
+<path d="M1262 440 H1528 L1540 452 V528 H1262 Z" style="fill:#f5f6fa;stroke:#0014dc;stroke-width:1.2"/><path d="M1528 440 V452 H1540" style="fill:none;stroke:#0014dc;stroke-width:1.2"/><text x="1274" y="462" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Limit: 10 requests per minute per IP</text><text x="1274" y="480" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">on /api/v1/auth/*. Over it: 429</text><text x="1274" y="498" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">RATE_LIMITED. Other calls: 120 per</text><text x="1274" y="516" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">minute per token.</text>
+<path d="M1262 604 H1528 L1540 616 V692 H1262 Z" style="fill:#f5f6fa;stroke:#0a0b1f;stroke-width:1.2"/><path d="M1528 604 V616 H1540" style="fill:none;stroke:#0a0b1f;stroke-width:1.2"/><text x="1274" y="626" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">The API tries the local HS256 key</text><text x="1274" y="644" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">first. If that fails, it checks the</text><text x="1274" y="662" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">token against the Clerk keys. Bad</text><text x="1274" y="680" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">token: 401 UNAUTHENTICATED.</text>
+<path d="M1262 700 H1528 L1540 712 V788 H1262 Z" style="fill:#f5f6fa;stroke:#0a0b1f;stroke-width:1.2"/><path d="M1528 700 V712 H1540" style="fill:none;stroke:#0a0b1f;stroke-width:1.2"/><text x="1274" y="722" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Local token: sub is a number, used</text><text x="1274" y="740" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">as is. Steps 9 to 13 are skipped.</text><text x="1274" y="758" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Clerk id is cached per sub in API</text><text x="1274" y="776" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">memory after the first lookup.</text>
+<path d="M1262 796 H1528 L1540 808 V884 H1262 Z" style="fill:#f5f6fa;stroke:#0014dc;stroke-width:1.2"/><path d="M1528 796 V808 H1540" style="fill:none;stroke:#0014dc;stroke-width:1.2"/><text x="1274" y="818" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Honest limit: if the token has no</text><text x="1274" y="836" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">email claim, the user is stored as</text><text x="1274" y="854" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">&quot;Investor&quot; with &lt;sub&gt;@clerk.local.</text><text x="1274" y="872" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Claims are read once, on first visit.</text>
+<path d="M214 700 H400 L412 712 V788 H214 Z" style="fill:#f5f6fa;stroke:#0014dc;stroke-width:1.2"/><path d="M400 700 V712 H412" style="fill:none;stroke:#0014dc;stroke-width:1.2"/><text x="226" y="722" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Scope: every account query</text><text x="226" y="740" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">uses user_id from the token.</text><text x="226" y="758" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">Another user's account id</text><text x="226" y="776" class="s" text-anchor="start" style="font-size:12px;fill:#0a0b1f">returns 404.</text>
+<rect x="1380" y="920" width="160" height="70" class="ink"/><line x1="1380" y1="955" x2="1540" y2="955" class="thin"/><line x1="1460" y1="955" x2="1460" y2="990" class="thin"/><text x="1392" y="942" class="t">UML-SEQ-AUTH</text><text x="1392" y="978" class="s">UML</text><text x="1472" y="978" class="s">REV A</text></g></svg>
