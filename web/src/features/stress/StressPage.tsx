@@ -21,12 +21,13 @@ const SHOCKS: { key: keyof Shocks; label: string; min: number; max: number; poin
 ]
 const DEFAULT_SHOCKS: Shocks = { market: -0.2, rates: 0.01, oil: 0.3, inflation: 0.02 }
 const showShock = (v: number, points?: boolean) => points ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)} pts` : fmt.signedPct(v)
-// Rough factor moves seen in each historical episode, used to prefill the sliders.
+// Slider values for each scenario the API lists. The factor shocks are the API's own; the two historical ones are rough factor moves seen in those episodes.
 const PRESETS: Record<string, Shocks> = {
-  GFC: { market: -0.52, rates: -0.02, oil: -0.65, inflation: -0.03 },
-  DOTCOM: { market: -0.45, rates: -0.02, oil: -0.2, inflation: -0.01 },
-  COVID: { market: -0.34, rates: -0.015, oil: -0.6, inflation: -0.01 },
-  RATES_2022: { market: -0.25, rates: 0.025, oil: 0.4, inflation: 0.045 },
+  COVID_2020: { market: -0.34, rates: -0.015, oil: -0.6, inflation: -0.01 },
+  BEAR_2022: { market: -0.25, rates: 0.025, oil: 0.4, inflation: 0.045 },
+  MARKET_DOWN_20: { market: -0.2, rates: 0, oil: 0, inflation: 0 },
+  RATES_UP_200BP: { market: -0.05, rates: 0.02, oil: 0, inflation: 0 },
+  OIL_SPIKE: { market: -0.05, rates: 0, oil: 0.6, inflation: 0.01 },
 }
 const METHOD = { OWN_HISTORY: 'From its own past moves', BETA_PROXY: 'From how it follows the market', FACTOR_MODEL: 'From the factor model' } as const
 
@@ -50,7 +51,7 @@ export default function StressPage() {
           ))}
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Try a past crisis:</span>
+          <span className="text-muted-foreground">Try a scenario:</span>
           {presets.map((s) => (
             <button key={s.id} onClick={() => setShocks(PRESETS[s.id])} title={s.description} className="rounded-sm border px-2.5 py-1 text-xs text-muted-foreground hover:border-primary hover:text-foreground">{s.name}</button>
           ))}

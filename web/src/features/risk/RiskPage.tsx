@@ -101,7 +101,7 @@ export default function RiskPage() {
               data={(rc.data?.contributions ?? []).map((c) => ({ symbol: c.symbol, money: c.weight, risk: c.riskShare }))}
               series={[{ key: 'money', label: 'Share of money', color: 'var(--chart-3)' }, { key: 'risk', label: 'Share of risk' }]} />
           </ChartCard>
-          <ChartCard info="volatility" title="Volatility by holding" description="Annualised, last 90 days" loading={risk.isPending} error={risk.isError}>
+          <ChartCard info="volatility" title="Volatility by holding" description="Annualised, last year" loading={risk.isPending} error={risk.isError}>
             <BarList data={(risk.data?.breakdown ?? []).map((b) => ({ label: b.symbol, value: b.volatility, hint: fmt.label(b.riskLevel) }))} format={(v) => fmt.pct(v)} />
           </ChartCard>
         </>}

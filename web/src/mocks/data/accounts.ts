@@ -148,15 +148,16 @@ export function transactions(id: number, page: number, size: number): Schema<'Pa
 }
 
 export const SCENARIOS: Schema<'ScenarioResponse'>[] = [
-  { id: 'GFC', name: 'Global financial crisis', kind: 'HISTORICAL', start: '2007-10-09', end: '2009-03-09', description: 'Peak to trough of the 2008 crash.' },
-  { id: 'DOTCOM', name: 'Dot-com bust', kind: 'HISTORICAL', start: '2000-03-24', end: '2002-10-09', description: 'Tech bubble unwind.' },
-  { id: 'COVID', name: 'COVID crash', kind: 'HISTORICAL', start: '2020-02-19', end: '2020-03-23', description: 'Fastest bear market on record.' },
-  { id: 'RATES_2022', name: '2022 rate shock', kind: 'HISTORICAL', start: '2022-01-03', end: '2022-10-12', description: 'Stocks and bonds fell together.' },
-  { id: 'custom', name: 'Custom factor shock', kind: 'FACTOR_SHOCK', start: null, end: null, description: 'Set market, rates, oil and inflation shocks.' },
+  { id: 'COVID_2020', name: 'COVID crash', kind: 'HISTORICAL', start: '2020-02-19', end: '2020-03-23', description: 'S&P 500 peak to trough, February to March 2020.' },
+  { id: 'BEAR_2022', name: '2022 rate-hike bear market', kind: 'HISTORICAL', start: '2022-01-03', end: '2022-10-12', description: 'Stocks and bonds fell together as rates rose.' },
+  { id: 'Q4_2018', name: 'Q4 2018 sell-off', kind: 'HISTORICAL', start: '2018-09-20', end: '2018-12-24', description: 'Fed tightening and trade-war fears.' },
+  { id: 'MARKET_DOWN_20', name: 'Market falls 20 %', kind: 'FACTOR_SHOCK', start: null, end: null, description: "Broad market down 20 %, scaled by each holding's beta." },
+  { id: 'RATES_UP_200BP', name: 'Rates up 2 points', kind: 'FACTOR_SHOCK', start: null, end: null, description: 'Ten-year yield up 2 percentage points.' },
+  { id: 'OIL_SPIKE', name: 'Oil up 60 %', kind: 'FACTOR_SHOCK', start: null, end: null, description: 'Oil price up 60 % with a mild market drop.' },
 ]
 
 export function stress(id: number, scenarioId: string | null, shocks?: Schema<'FactorShocks'> | null): Schema<'StressResultResponse'> {
-  const p = portfolio(id), b = beta(id), depth: Record<string, number> = { GFC: -0.52, DOTCOM: -0.45, COVID: -0.34, RATES_2022: -0.25 }
+  const p = portfolio(id), b = beta(id), depth: Record<string, number> = { COVID_2020: -0.34, BEAR_2022: -0.25, Q4_2018: -0.2 }
   const mkt = scenarioId && depth[scenarioId] !== undefined ? depth[scenarioId] : (shocks?.market ?? -0.1) - (shocks?.rates ?? 0) * 2 + (shocks?.oil ?? 0) * 0.05
   const holdings = p.holdings.map((h) => {
     const bb = b.holdings.find((x) => x.symbol === h.symbol)?.beta ?? 1, own = h.symbol === 'SPY' || h.symbol === 'XOM'
