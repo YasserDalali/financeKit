@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the README title banner: light/dark SVG+PNG in docs/readme.
+"""Build the README banner: light/dark SVG+PNG in docs/readme.
 
 One band only, the same band the paper READMEs open with: kicker on the left,
-a right-hand label, then the title. The words come from this repository's own
-README, so nothing in the body or the diagrams moves.
+a right-hand label, then the title and its subtitle. The words come from this
+repository's own README, so nothing in the body or the diagrams moves.
 """
 import base64, html, io, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -23,7 +23,8 @@ USED = {}
 BANNER = {
     "kicker": "PROJECT · PORTFOLIO RISK",
     "right": "FINRISK",
-    "title": "Portfolio risk and stock valuation on free market data, heavily cached.",
+    "title": "FinRisk",
+    "subtitle": "Portfolio risk and stock valuation on free market data, heavily cached.",
     "alt": "FinRisk: portfolio risk and stock valuation on free market data, heavily cached.",
 }
 
@@ -105,13 +106,17 @@ def svg_open(t, h, label, w=W):
 def banner(t, D):
     tsize = next((s for s in (50, 46, 42, 38, 34) if tw(D["title"], s, "s", True) <= W - 2 * PAD), 32)
     tlines = wrap(D["title"], tsize, W - 2 * PAD, "s", True)
+    sub = wrap(D.get("subtitle", ""), 17, W - 2 * PAD, "s")
     y = 108
-    h = int(y + (len(tlines) - 1) * (tsize + 6) + 34)
+    h = int(y + (len(tlines) - 1) * (tsize + 6) + 34 + len(sub) * 26 + 8)
     o = svg_open(t, h, D["alt"])
     o.append(T(PAD, 34, D["kicker"], 11, "faint", ls=2.5))
     o.append(T(W - PAD, 34, D["right"], 11, "faint", anchor="end", ls=2.5))
     for line in tlines:
         o.append(T(PAD, y, line, tsize, "ink", font="s", weight="700")); y += tsize + 6
+    y = y - (tsize + 6) + 34
+    for line in sub:
+        o.append(T(PAD, y, line, 17, "soft", font="s")); y += 26
     o.append("</svg>")
     return "\n".join(o)
 
@@ -146,7 +151,7 @@ def main():
         (out / "header.svg").write_text(body + "\n")
     if "--no-png" not in sys.argv:
         render_pngs()
-    print("built the title banner in both themes")
+    print("built the banner in both themes")
 
 
 if __name__ == "__main__":
