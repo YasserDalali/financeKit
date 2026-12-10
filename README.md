@@ -270,4 +270,8 @@ The database is Prisma Postgres. I do not use the Prisma ORM. The backend talks 
 
 Three small files describe the deploy. [`render.yaml`](render.yaml) is a Render Blueprint for the backend. It builds the Docker image and asks you for each secret once. [`web/vercel.json`](web/vercel.json) tells Vercel to build the web app and send every path to `index.html`. The landing page is a second Vercel project. Two settings link the pieces. The backend needs `CORS_ORIGINS` to list the web app's address. The landing page needs `VITE_APP_URL` to point at the web app's login. Secrets such as the database URL and the API keys live in the Render and Vercel dashboards and never in git.
 
+### Memory settings
+
+The free instance has 512 MB of RAM, and the boot walk is the heaviest thing the process does. With the JVM allowed 75% of the container as heap, too little was left for metaspace, thread stacks and the rest, so Render killed the instance for going over 512 MB right after the deploy on 10 December 2026. [`backend/Dockerfile`](backend/Dockerfile) now caps the heap at 55% and metaspace at 160 MB, and sets `ActiveProcessorCount=1` so the JVM sizes its collector and pool threads for the plan's CPU instead of the host's. The cost is a smaller heap and more garbage collection.
+
 To set up, run, deploy and call the services, read the [developer guide](docs/developer-guide.md).

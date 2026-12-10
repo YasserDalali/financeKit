@@ -8,6 +8,6 @@ RUN mvn -q -f backend/pom.xml -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /src/backend/app/target/finrisk.jar app.jar
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -Djava.net.preferIPv4Stack=true"
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=55 -XX:MaxMetaspaceSize=160m -XX:ActiveProcessorCount=1 -Djava.net.preferIPv4Stack=true"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
