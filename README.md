@@ -1,3 +1,9 @@
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/header.png"/><img src="docs/readme/light/header.png" width="100%" alt="FinRisk: portfolio risk and stock valuation on free market data, heavily cached."/></picture>
+
+</div>
+
 <a href="docs/data-sources/caching.md"><img alt="FinRisk: portfolio risk and stock valuation on free market data, heavily cached. An exploded drawing of three layers: frontend on Vercel, backend on Render, data on Prisma Postgres." src="docs/images/readme/hero.png" width="100%"></a>
 
 <p align="center">
